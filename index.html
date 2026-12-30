@@ -7,7 +7,7 @@
   <meta name="description" content="A private, anonymous mental health awareness check-in and resource guide for students aged 12 to 22." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;1,6..12,400&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -29,62 +29,143 @@
   <main id="appMain">
     <!-- ==================== VIEW 1: HOME ==================== -->
     <section class="view active" id="view-home" aria-labelledby="heroHeading">
-      <div class="container">
-        <div class="hero-block">
-          <p class="kicker">For students aged 12 to 22</p>
-          <h1 id="heroHeading">A quiet place to check in on how you have really been feeling.</h1>
-          <p class="hero-lead">
-            Between exams, friendships, and everyday pressure, it is easy to brush off low mood or exhaustion.
-            Answer a few private questions to see where things stand and find support that fits your age.
-          </p>
+      <!-- Full-width Hero Band -->
+      <div class="hero-band">
+        <div class="container hero-layout">
+          <div class="hero-copy">
+            <p class="kicker">For students aged 12 to 22</p>
+            <h1 id="heroHeading">A quiet place to check in on how you have really been feeling.</h1>
+            <p class="hero-lead">
+              Between exams, friendships, and everyday pressure, it is easy to brush off low mood or exhaustion.
+              Answer a few private questions to see where things stand and find support that fits your age.
+            </p>
 
-          <div class="action-row">
-            <button class="btn btn-primary" id="startCheckinHero" type="button">Start the check-in</button>
-            <button class="btn btn-text" data-goto="resources" type="button">Browse support resources</button>
+            <div class="action-row">
+              <button class="btn btn-primary" id="startCheckinHero" type="button">Start the check-in</button>
+              <button class="btn btn-secondary" data-goto="resources" type="button">Browse support resources</button>
+            </div>
+
+            <ul class="meta-strip" aria-label="Key facts">
+              <li>Completely anonymous</li>
+              <li>Takes 3 to 5 minutes</li>
+              <li>Awareness aid, not a medical diagnosis</li>
+            </ul>
           </div>
 
-          <ul class="meta-strip" aria-label="Key facts">
-            <li>Completely anonymous</li>
-            <li>Takes 3 to 5 minutes</li>
-            <li>Awareness aid, not a medical diagnosis</li>
-          </ul>
+          <figure class="hero-photo-frame">
+            <img
+              src="https://images.unsplash.com/photo-1758270704763-22072a90d3b6?fm=jpg&q=80&w=1400&auto=format&fit=crop"
+              alt="Students sitting together in a classroom having a warm, supportive conversation"
+              class="hero-photo"
+            />
+            <figcaption class="photo-caption">
+              Talking openly about stress and low mood helps make early support feel normal.
+            </figcaption>
+          </figure>
         </div>
+      </div>
 
-        <hr class="rule" />
+      <!-- Full-width Mental Health Awareness Visual Band -->
+      <div class="band band-soft">
+        <div class="container">
+          <div class="band-head">
+            <p class="kicker">Mental health awareness</p>
+            <h2>Why checking in early makes a difference</h2>
+            <p class="muted">
+              Many young people keep stress, poor sleep, or persistent sadness quiet for months. Recognizing early signs makes reaching out much easier.
+            </p>
+          </div>
 
-        <div class="editorial-section">
-          <h2 class="section-label">How it works</h2>
+          <div class="awareness-grid">
+            <article class="awareness-card">
+              <div class="awareness-img-wrap">
+                <img
+                  src="https://images.pexels.com/photos/17804944/pexels-photo-17804944/free-photo-of-men-talk-on-bench-by-sea.jpeg?auto=compress&cs=tinysrgb&w=1200"
+                  alt="Two friends sitting quietly on a bench by the water having a supportive talk"
+                  loading="lazy"
+                />
+              </div>
+              <div class="awareness-card-body">
+                <span class="item-cat">Opening up</span>
+                <h3>You do not have to carry heavy days alone</h3>
+                <p>Sharing what is on your mind with a friend, family member, or counsellor often relieves pressure before things feel overwhelming.</p>
+              </div>
+            </article>
+
+            <article class="awareness-card">
+              <div class="awareness-img-wrap">
+                <img
+                  src="https://images.unsplash.com/photo-1758613170846-e468188aee84?fm=jpg&q=80&w=1200&auto=format&fit=crop"
+                  alt="Four young friends walking outdoors together through a green park"
+                  loading="lazy"
+                />
+              </div>
+              <div class="awareness-card-body">
+                <span class="item-cat">Staying connected</span>
+                <h3>Notice when you start pulling away</h3>
+                <p>Skipping hobbies, ignoring messages, or feeling distant around friends are common early signals that your mind needs extra care.</p>
+              </div>
+            </article>
+
+            <article class="awareness-card">
+              <div class="awareness-img-wrap">
+                <img
+                  src="https://images.pexels.com/photos/18144049/pexels-photo-18144049/free-photo-of-plants-on-windowsill-in-room.jpeg?auto=compress&cs=tinysrgb&w=1200"
+                  alt="Quiet sunlit room window with green plants on the windowsill"
+                  loading="lazy"
+                />
+              </div>
+              <div class="awareness-card-body">
+                <span class="item-cat">Daily rest</span>
+                <h3>Pay attention to sleep and energy</h3>
+                <p>Ongoing exhaustion, brain fog, or disrupted sleep lasting two weeks or more are worth looking at gently rather than ignoring.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-width How It Works Band -->
+      <div class="band">
+        <div class="container">
+          <div class="band-head">
+            <p class="kicker">Simple and private</p>
+            <h2>How the check-in works</h2>
+          </div>
+
           <div class="steps-grid">
-            <div class="step-item">
+            <div class="step-card">
               <span class="step-index">01</span>
               <h3>Pick your age group</h3>
               <p>Questions are written in plain, age-appropriate language for ages 12–14, 15–17, and 18–22.</p>
             </div>
-            <div class="step-item">
+            <div class="step-card">
               <span class="step-index">02</span>
               <h3>Answer honestly, in private</h3>
-              <p>No names, logins, or email addresses. Your answers stay on your screen and clear when you leave.</p>
+              <p>No names, logins, or email addresses. Your answers stay on your screen and clear whenever you leave.</p>
             </div>
-            <div class="step-item">
+            <div class="step-card">
               <span class="step-index">03</span>
-              <h3>Get matched resources</h3>
-              <p>See a simple breakdown of your answers along with practical next steps and free Pune and India helplines.</p>
+              <h3>Get matched support</h3>
+              <p>See a gentle breakdown of your responses along with practical next steps and free India and Pune helplines.</p>
             </div>
           </div>
         </div>
+      </div>
 
-        <hr class="rule" />
-
-        <div class="editorial-section split-note">
+      <!-- Full-width Calm Callout Band -->
+      <div class="band band-tint">
+        <div class="container split-note">
           <div>
+            <p class="kicker">Immediate support</p>
             <h2>Need a moment right now?</h2>
             <p class="muted">
-              You do not have to take the questionnaire to use this site. You can go straight to a one-minute breathing exercise or call a free, confidential helpline.
+              You do not have to take the questionnaire to use this site. Go straight to our one-minute paced breathing tool or reach a free, confidential helpline.
             </p>
           </div>
           <div class="action-row">
-            <button class="btn btn-secondary" data-goto="resources" type="button">Try breathing exercise</button>
-            <button class="btn btn-text" id="homeHelplineBtn" type="button">View free helplines</button>
+            <button class="btn btn-primary" data-goto="resources" type="button">Try breathing exercise</button>
+            <button class="btn btn-secondary" id="homeHelplineBtn" type="button">View free helplines</button>
           </div>
         </div>
       </div>
@@ -92,195 +173,201 @@
 
     <!-- ==================== VIEW 2: SETUP & CONSENT ==================== -->
     <section class="view" id="view-setup" aria-labelledby="setupHeading">
-      <div class="container narrow">
-        <button class="back-link" data-goto="home" type="button">Back to home</button>
+      <div class="container page-pad">
+        <div class="content-sheet">
+          <button class="back-link" data-goto="home" type="button">Back to home</button>
 
-        <div class="page-intro">
-          <p class="kicker">Before you start</p>
-          <h1 id="setupHeading">Choose your age group</h1>
-          <p class="muted">This adjusts the wording of the questions and the advice shown at the end.</p>
-        </div>
-
-        <div class="age-list" role="radiogroup" aria-label="Select your age group">
-          <button type="button" class="age-option" data-age="12-14">
-            <div class="age-option-body">
-              <span class="age-range">Ages 12–14</span>
-              <span class="age-desc">Middle school — simpler wording around school, sleep, and daily mood.</span>
-            </div>
-            <span class="radio-dot" aria-hidden="true"></span>
-          </button>
-
-          <button type="button" class="age-option" data-age="15-17">
-            <div class="age-option-body">
-              <span class="age-range">Ages 15–17</span>
-              <span class="age-desc">High school and junior college — focused on study pressure, friendships, and mood.</span>
-            </div>
-            <span class="radio-dot" aria-hidden="true"></span>
-          </button>
-
-          <button type="button" class="age-option" data-age="18-22">
-            <div class="age-option-body">
-              <span class="age-range">Ages 18–22</span>
-              <span class="age-desc">College and young adults — focused on campus life, independence, and emotional strain.</span>
-            </div>
-            <span class="radio-dot" aria-hidden="true"></span>
-          </button>
-        </div>
-
-        <div class="consent-panel">
-          <h3>Privacy and consent</h3>
-          <p class="muted small-text">
-            Participation is completely voluntary and anonymous. This check-in helps build awareness of early emotional signs and does not diagnose depression or replace a qualified professional.
-          </p>
-
-          <label class="checkbox-row">
-            <input type="checkbox" id="voluntaryConsent" />
-            <span>I understand this is an anonymous awareness check-in and not a medical diagnosis.</span>
-          </label>
-
-          <div class="guardian-panel hidden" id="guardianConsentBox">
-            <p class="guardian-title">Parent or guardian permission (for under 18)</p>
-            <p class="small-text muted">
-              Because you are under 18, please confirm that a parent or legal guardian knows about this anonymous wellness check-in and agrees to your participation.
-            </p>
-            <label class="checkbox-row">
-              <input type="checkbox" id="guardianConsent" />
-              <span>A parent or guardian has given permission for me to participate.</span>
-            </label>
+          <div class="page-intro">
+            <p class="kicker">Before you start</p>
+            <h1 id="setupHeading">Choose your age group</h1>
+            <p class="muted">This adjusts the wording of the questions and the advice shown at the end.</p>
           </div>
-        </div>
 
-        <div class="form-error hidden" id="setupError" role="alert"></div>
+          <div class="age-list" role="radiogroup" aria-label="Select your age group">
+            <button type="button" class="age-option" data-age="12-14">
+              <div class="age-option-body">
+                <span class="age-range">Ages 12–14</span>
+                <span class="age-desc">Middle school — simpler wording around school, sleep, and daily mood.</span>
+              </div>
+              <span class="radio-dot" aria-hidden="true"></span>
+            </button>
 
-        <div class="step-footer">
-          <button class="btn btn-primary" id="beginQuestionsBtn" type="button">Continue to questions</button>
+            <button type="button" class="age-option" data-age="15-17">
+              <div class="age-option-body">
+                <span class="age-range">Ages 15–17</span>
+                <span class="age-desc">High school and junior college — focused on study pressure, friendships, and mood.</span>
+              </div>
+              <span class="radio-dot" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="age-option" data-age="18-22">
+              <div class="age-option-body">
+                <span class="age-range">Ages 18–22</span>
+                <span class="age-desc">College and young adults — focused on campus life, independence, and emotional strain.</span>
+              </div>
+              <span class="radio-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="consent-panel">
+            <h3>Privacy and consent</h3>
+            <p class="muted small-text">
+              Participation is completely voluntary and anonymous. This check-in helps build awareness of early emotional signs and does not diagnose depression or replace a qualified professional.
+            </p>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="voluntaryConsent" />
+              <span>I understand this is an anonymous awareness check-in and not a medical diagnosis.</span>
+            </label>
+
+            <div class="guardian-panel hidden" id="guardianConsentBox">
+              <p class="guardian-title">Parent or guardian permission (for under 18)</p>
+              <p class="small-text muted">
+                Because you are under 18, please confirm that a parent or legal guardian knows about this anonymous wellness check-in and agrees to your participation.
+              </p>
+              <label class="checkbox-row">
+                <input type="checkbox" id="guardianConsent" />
+                <span>A parent or guardian has given permission for me to participate.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-error hidden" id="setupError" role="alert"></div>
+
+          <div class="step-footer">
+            <button class="btn btn-primary" id="beginQuestionsBtn" type="button">Continue to questions</button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== VIEW 3: QUESTIONNAIRE ==================== -->
     <section class="view" id="view-quiz" aria-labelledby="quizQuestionText">
-      <div class="container narrow">
-        <div class="quiz-header">
-          <span class="quiz-meta" id="quizAgeLabel">Ages 15–17</span>
-          <span class="quiz-meta" id="quizCounter">1 of 6</span>
-        </div>
-
-        <div class="progress-line" aria-hidden="true">
-          <div class="progress-fill" id="quizProgressFill" style="width: 16%"></div>
-        </div>
-
-        <div class="quiz-body">
-          <p class="kicker" id="quizDomainTag">Mood</p>
-          <p class="quiz-prefix" id="quizPrefix">Over the past 2 weeks, how often have you felt this way?</p>
-          <h2 class="quiz-question" id="quizQuestionText">Loading question...</h2>
-
-          <div class="options-list" id="quizOptions" role="radiogroup" aria-label="Answer choices">
-            <!-- Injected by app.js -->
+      <div class="container page-pad">
+        <div class="content-sheet">
+          <div class="quiz-header">
+            <span class="quiz-meta" id="quizAgeLabel">Ages 15–17</span>
+            <span class="quiz-meta" id="quizCounter">1 of 6</span>
           </div>
-        </div>
 
-        <div class="quiz-nav">
-          <button class="btn btn-secondary" id="prevQuestionBtn" type="button">Previous</button>
-          <button class="btn btn-primary" id="nextQuestionBtn" type="button" disabled>Next</button>
-        </div>
+          <div class="progress-line" aria-hidden="true">
+            <div class="progress-fill" id="quizProgressFill" style="width: 16%"></div>
+          </div>
 
-        <div class="quiz-footnote">
-          <button class="btn-link-muted" id="exitQuizBtn" type="button">Leave and clear answers</button>
-          <p class="draft-note hidden" id="placeholderBanner">
-            Draft questions active. Final team questions can be updated in <code>questions.js</code>.
-          </p>
+          <div class="quiz-body">
+            <p class="kicker" id="quizDomainTag">Mood</p>
+            <p class="quiz-prefix" id="quizPrefix">Over the past 2 weeks, how often have you felt this way?</p>
+            <h2 class="quiz-question" id="quizQuestionText">Loading question...</h2>
+
+            <div class="options-list" id="quizOptions" role="radiogroup" aria-label="Answer choices">
+              <!-- Injected by app.js -->
+            </div>
+          </div>
+
+          <div class="quiz-nav">
+            <button class="btn btn-secondary" id="prevQuestionBtn" type="button">Previous</button>
+            <button class="btn btn-primary" id="nextQuestionBtn" type="button" disabled>Next</button>
+          </div>
+
+          <div class="quiz-footnote">
+            <button class="btn-link-muted" id="exitQuizBtn" type="button">Leave and clear answers</button>
+            <p class="draft-note hidden" id="placeholderBanner">
+              Draft questions active. Final team questions can be updated in <code>questions.js</code>.
+            </p>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== VIEW 4: RESULTS ==================== -->
     <section class="view" id="view-results" aria-labelledby="resultTitle">
-      <div class="container narrow">
-        <!-- Shown when safety item is flagged or score is in elevated tier -->
-        <div class="urgent-box hidden" id="crisisBanner" role="alert">
-          <h2>Support is available right now</h2>
-          <p>
-            Some of your answers show that things have felt very heavy lately. You do not have to deal with this on your own. Please speak with a trusted adult today or call a free, confidential counsellor.
-          </p>
-          <div class="action-row">
-            <a href="tel:14416" class="btn btn-urgent">Call Tele-MANAS: 14416 (24/7)</a>
-            <a href="tel:+919922001122" class="btn btn-urgent-secondary">Connecting Trust Pune: 9922001122</a>
-          </div>
-        </div>
-
-        <div class="result-header">
-          <div class="result-meta-line">
-            <span class="tier-label" id="resultTierBadge">Summary</span>
-            <span class="muted small-text" id="resultAgeBadge">Ages 15–17</span>
-          </div>
-          <h1 id="resultTitle">Your check-in summary</h1>
-          <p class="result-summary" id="resultDescription"></p>
-
-          <div class="meter-block">
-            <div class="meter-scale">
-              <span>Low strain</span>
-              <span>Mild</span>
-              <span>Moderate</span>
-              <span>Elevated</span>
-            </div>
-            <div class="meter-track">
-              <div class="meter-fill" id="resultMeterFill" style="width: 0%"></div>
+      <div class="container page-pad">
+        <div class="content-sheet content-sheet-wide">
+          <!-- Shown when safety item is flagged or score is in elevated tier -->
+          <div class="urgent-box hidden" id="crisisBanner" role="alert">
+            <h2>Support is available right now</h2>
+            <p>
+              Some of your answers show that things have felt very heavy lately. You do not have to deal with this on your own. Please speak with a trusted adult today or call a free, confidential counsellor.
+            </p>
+            <div class="action-row">
+              <a href="tel:14416" class="btn btn-urgent">Call Tele-MANAS: 14416 (24/7)</a>
+              <a href="tel:+919922001122" class="btn btn-urgent-secondary">Connecting Trust Pune: 9922001122</a>
             </div>
           </div>
 
-          <p class="notice-inline">
-            This summary is for personal awareness only and is not a medical diagnosis. If you have concerns about your mental health, please speak with a doctor or counsellor.
-          </p>
-        </div>
+          <div class="result-header">
+            <div class="result-meta-line">
+              <span class="tier-label" id="resultTierBadge">Summary</span>
+              <span class="muted small-text" id="resultAgeBadge">Ages 15–17</span>
+            </div>
+            <h1 id="resultTitle">Your check-in summary</h1>
+            <p class="result-summary" id="resultDescription"></p>
 
-        <hr class="rule" />
+            <div class="meter-block">
+              <div class="meter-scale">
+                <span>Low strain</span>
+                <span>Mild</span>
+                <span>Moderate</span>
+                <span>Elevated</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill" id="resultMeterFill" style="width: 0%"></div>
+              </div>
+            </div>
 
-        <div class="result-section">
-          <h2>Breakdown by area</h2>
-          <p class="muted small-text">How your responses looked across each area of daily life:</p>
-          <div class="domain-list" id="domainBreakdownList">
-            <!-- Injected by app.js -->
+            <p class="notice-inline">
+              This summary is for personal awareness only and is not a medical diagnosis. If you have concerns about your mental health, please speak with a doctor or counsellor.
+            </p>
           </div>
-        </div>
 
-        <hr class="rule" />
+          <hr class="rule" />
 
-        <div class="result-section">
-          <h2 id="recHeading">Suggested next steps</h2>
-          <p class="muted small-text" id="recSubheading">Practical options matched to your age group and responses:</p>
-          <div class="rec-list" id="recommendedStepsGrid">
-            <!-- Injected by app.js -->
+          <div class="result-section">
+            <h2>Breakdown by area</h2>
+            <p class="muted small-text">How your responses looked across each area of daily life:</p>
+            <div class="domain-list" id="domainBreakdownList">
+              <!-- Injected by app.js -->
+            </div>
           </div>
-        </div>
 
-        <hr class="rule" />
+          <hr class="rule" />
 
-        <div class="result-section">
-          <h2>Free, confidential helplines (India and Pune)</h2>
-          <p class="muted small-text">You do not need to be in a crisis to call and talk through what is on your mind.</p>
-          <div class="helpline-list" id="resultHelplines">
-            <!-- Injected by app.js -->
+          <div class="result-section">
+            <h2 id="recHeading">Suggested next steps</h2>
+            <p class="muted small-text" id="recSubheading">Practical options matched to your age group and responses:</p>
+            <div class="rec-list" id="recommendedStepsGrid">
+              <!-- Injected by app.js -->
+            </div>
           </div>
-        </div>
 
-        <div class="result-footer">
-          <button class="btn btn-primary" data-goto="resources" type="button">Open breathing tool and guides</button>
-          <button class="btn btn-secondary" id="retakeQuizBtn" type="button">Clear answers and start over</button>
+          <hr class="rule" />
+
+          <div class="result-section">
+            <h2>Free, confidential helplines (India and Pune)</h2>
+            <p class="muted small-text">You do not need to be in a crisis to call and talk through what is on your mind.</p>
+            <div class="helpline-list" id="resultHelplines">
+              <!-- Injected by app.js -->
+            </div>
+          </div>
+
+          <div class="result-footer">
+            <button class="btn btn-primary" data-goto="resources" type="button">Open breathing tool and guides</button>
+            <button class="btn btn-secondary" id="retakeQuizBtn" type="button">Clear answers and start over</button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== VIEW 5: RESOURCES ==================== -->
     <section class="view" id="view-resources" aria-labelledby="resourcesHeading">
-      <div class="container">
+      <div class="container page-pad">
         <div class="page-intro wide-intro">
           <p class="kicker">Support hub</p>
           <h1 id="resourcesHeading">Helplines, self-care tools, and guides</h1>
           <p class="muted">Free resources you can use anytime for yourself or to help a friend.</p>
         </div>
 
-        <!-- Minimalist Breathing Tool -->
+        <!-- Breathing Tool -->
         <div class="breathing-box">
           <div class="breathing-copy">
             <p class="kicker">One-minute reset</p>
@@ -300,7 +387,7 @@
           </div>
         </div>
 
-        <!-- Clean Tab Filter -->
+        <!-- Tab Filter -->
         <div class="filter-tabs" role="tablist" aria-label="Filter resources">
           <button class="filter-tab active" data-filter="all" type="button">All</button>
           <button class="filter-tab" data-filter="helpline" type="button">Helplines</button>
@@ -316,7 +403,7 @@
 
     <!-- ==================== VIEW 6: EARLY SIGNS ==================== -->
     <section class="view" id="view-learn" aria-labelledby="learnHeading">
-      <div class="container">
+      <div class="container page-pad">
         <div class="page-intro wide-intro">
           <p class="kicker">Awareness guide</p>
           <h1 id="learnHeading">Recognizing early signs of low mood</h1>
@@ -326,31 +413,29 @@
         </div>
 
         <div class="signs-grid">
-          <article class="sign-item">
+          <article class="sign-card">
             <span class="item-cat">Mood</span>
             <h3>Ongoing sadness or irritability</h3>
             <p>Feeling flat, empty, tearful, or unusually quick to snap most of the day for two weeks or more.</p>
           </article>
-          <article class="sign-item">
+          <article class="sign-card">
             <span class="item-cat">Sleep and energy</span>
             <h3>Noticeable changes in rest or appetite</h3>
             <p>Lying awake most nights, sleeping far more than usual, feeling drained all day, or losing interest in food.</p>
           </article>
-          <article class="sign-item">
+          <article class="sign-card">
             <span class="item-cat">Social habits</span>
             <h3>Pulling away from friends and hobbies</h3>
             <p>Leaving messages unanswered, dropping sports or hobbies you usually enjoy, and preferring to stay isolated.</p>
           </article>
-          <article class="sign-item">
+          <article class="sign-card">
             <span class="item-cat">Focus</span>
             <h3>Brain fog and harsh self-talk</h3>
             <p>Struggling to concentrate in class, feeling constantly not good enough, or feeling hopeless about small setbacks.</p>
           </article>
         </div>
 
-        <hr class="rule" />
-
-        <div class="editorial-section">
+        <div class="conversation-panel">
           <h2>Ways to start a difficult conversation</h2>
           <p class="muted">If you are not sure how to bring it up with a parent, teacher, counsellor, or friend, you can adapt one of these:</p>
           <div class="starter-list">
