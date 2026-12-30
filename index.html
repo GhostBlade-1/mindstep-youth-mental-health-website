@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MindStep — Student Mental Health Check-In</title>
-  <meta name="description" content="A private, anonymous mental health awareness check-in and resource guide for students aged 12 to 22." />
+  <title>MindStep — Student Mental Health Survey</title>
+  <meta name="description" content="A private, anonymous mental health awareness survey and resource guide for students aged 12 to 22." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;1,6..12,400&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <header class="site-header">
@@ -17,108 +17,164 @@
 
       <nav class="nav-links" aria-label="Main navigation">
         <button class="nav-link active" data-view="home" type="button">Home</button>
-        <button class="nav-link" data-view="setup" type="button">Check-In</button>
+        <button class="nav-link" data-view="setup" type="button">Survey</button>
         <button class="nav-link" data-view="resources" type="button">Resources</button>
         <button class="nav-link" data-view="learn" type="button">Early Signs</button>
       </nav>
 
-      <button class="btn-outline-sm" id="openHelplineModal" type="button">Helplines</button>
+      <div class="header-actions">
+        <button class="btn-header-primary" data-goto="setup" type="button">Start Survey</button>
+        <button class="btn-outline-sm" id="openHelplineModal" type="button">Helplines</button>
+      </div>
     </div>
   </header>
 
   <main id="appMain">
     <!-- ==================== VIEW 1: HOME ==================== -->
     <section class="view active" id="view-home" aria-labelledby="heroHeading">
-      <!-- Full-width Hero Band -->
-      <div class="hero-band">
-        <div class="container hero-layout">
-          <div class="hero-copy">
-            <p class="kicker">For students aged 12 to 22</p>
-            <h1 id="heroHeading">A quiet place to check in on how you have really been feeling.</h1>
-            <p class="hero-lead">
-              Between exams, friendships, and everyday pressure, it is easy to brush off low mood or exhaustion.
-              Answer a few private questions to see where things stand and find support that fits your age.
-            </p>
-
-            <div class="action-row">
-              <button class="btn btn-primary" id="startCheckinHero" type="button">Start the check-in</button>
-              <button class="btn btn-secondary" data-goto="resources" type="button">Browse support resources</button>
-            </div>
-
-            <ul class="meta-strip" aria-label="Key facts">
-              <li>Completely anonymous</li>
-              <li>Takes 3 to 5 minutes</li>
-              <li>Awareness aid, not a medical diagnosis</li>
-            </ul>
-          </div>
-
-          <figure class="hero-photo-frame">
+      <!-- Full-Screen Auto-Sliding Rectangle Images with Bottom-Aligned Text Overlay -->
+      <div class="fullscreen-hero" id="heroSlider" aria-label="Mental health awareness showcase">
+        <div class="slider-track" id="sliderTrack">
+          <div class="slide-rect">
             <img
-              src="https://images.unsplash.com/photo-1758270704763-22072a90d3b6?fm=jpg&q=80&w=1400&auto=format&fit=crop"
-              alt="Students sitting together in a classroom having a warm, supportive conversation"
-              class="hero-photo"
+              src="https://images.pexels.com/photos/4622108/pexels-photo-4622108.jpeg?auto=compress&cs=tinysrgb&w=1920"
+              alt="Indian college students, both boys and girls, studying together outdoors on a sunny campus lawn"
             />
-            <figcaption class="photo-caption">
-              Talking openly about stress and low mood helps make early support feel normal.
-            </figcaption>
-          </figure>
+          </div>
+          <div class="slide-rect">
+            <img
+              src="https://images.pexels.com/photos/7616700/pexels-photo-7616700.jpeg?auto=compress&cs=tinysrgb&w=1920"
+              alt="Co-ed group of South Asian college students talking and sharing books during an outdoor campus study session"
+            />
+          </div>
+          <div class="slide-rect">
+            <img
+              src="https://images.pexels.com/photos/20644591/pexels-photo-20644591.jpeg?auto=compress&cs=tinysrgb&w=1920"
+              alt="Smiling Indian schoolgirls and schoolboys in uniforms and backpacks outdoors"
+            />
+          </div>
+          <div class="slide-rect">
+            <img
+              src="https://images.pexels.com/photos/39006529/pexels-photo-39006529.jpeg?auto=compress&cs=tinysrgb&w=1920"
+              alt="Happy Indian college students smiling and relaxing together under a tree on campus"
+            />
+          </div>
+        </div>
+
+        <!-- Soft bottom gradient scrim for clean readability over bright photos -->
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <!-- Icon-only side navigation arrows -->
+        <button type="button" class="slider-arrow slider-arrow-prev" id="heroPrevBtn" aria-label="Previous image">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="slider-arrow slider-arrow-next" id="heroNextBtn" aria-label="Next image">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <!-- Text shifted to the bottom, overlaid on top of the full-screen rectangle images -->
+        <div class="hero-overlay">
+          <div class="container hero-overlay-inner">
+            <div class="hero-overlay-copy">
+              <p class="hero-kicker">For students aged 12 to 22</p>
+              <h1 id="heroHeading">A friendly space to reflect on how you have really been feeling.</h1>
+              <p class="hero-lead">
+                Between exams, friendships, and everyday pressure, it is easy to brush off low mood or exhaustion.
+                Take a short, private survey to see where things stand and explore mental health support tailored to your age.
+              </p>
+
+              <div class="hero-bottom-bar">
+                <div class="action-row">
+                  <button class="btn btn-hero-primary" id="startSurveyHero" type="button">Start the survey</button>
+                  <button class="btn btn-hero-secondary" data-goto="resources" type="button">Browse support resources</button>
+                </div>
+
+                <div class="slider-dots" id="sliderDots" aria-label="Choose slide"></div>
+              </div>
+
+              <ul class="hero-meta-strip" aria-label="Key facts">
+                <li>Completely anonymous</li>
+                <li>Takes 3 to 5 minutes</li>
+                <li>Awareness aid, not a medical diagnosis</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Full-width Mental Health Awareness Visual Band -->
+      <!-- Full-width Alternating Side-by-Side Mental Health Awareness Band (Rectangle Images) -->
       <div class="band band-soft">
         <div class="container">
           <div class="band-head">
             <p class="kicker">Mental health awareness</p>
-            <h2>Why checking in early makes a difference</h2>
+            <h2>Why noticing early signs makes a difference</h2>
             <p class="muted">
               Many young people keep stress, poor sleep, or persistent sadness quiet for months. Recognizing early signs makes reaching out much easier.
             </p>
           </div>
 
-          <div class="awareness-grid">
-            <article class="awareness-card">
-              <div class="awareness-img-wrap">
+          <div class="side-rows">
+            <!-- Row 1: Rectangle Image Left, Text Right -->
+            <article class="side-row">
+              <div class="side-media">
                 <img
-                  src="https://images.pexels.com/photos/17804944/pexels-photo-17804944/free-photo-of-men-talk-on-bench-by-sea.jpeg?auto=compress&cs=tinysrgb&w=1200"
-                  alt="Two friends sitting quietly on a bench by the water having a supportive talk"
+                  src="https://images.pexels.com/photos/39006532/pexels-photo-39006532.jpeg?auto=compress&cs=tinysrgb&w=1400"
+                  alt="Co-ed group of Indian college students talking and relaxing together on a campus bench"
                   loading="lazy"
                 />
               </div>
-              <div class="awareness-card-body">
+              <div class="side-content">
                 <span class="item-cat">Opening up</span>
                 <h3>You do not have to carry heavy days alone</h3>
-                <p>Sharing what is on your mind with a friend, family member, or counsellor often relieves pressure before things feel overwhelming.</p>
+                <p>
+                  When school pressure or personal stress builds up, it is easy to withdraw and assume nobody will understand.
+                  Sharing even a small piece of what you are feeling with a close friend, parent, or mentor often relieves pressure before it turns overwhelming.
+                </p>
+                <button class="btn-inline-link" data-goto="learn" type="button">Read conversation starters</button>
               </div>
             </article>
 
-            <article class="awareness-card">
-              <div class="awareness-img-wrap">
+            <!-- Row 2: Text Left, Rectangle Image Right -->
+            <article class="side-row side-row-reverse">
+              <div class="side-media">
                 <img
-                  src="https://images.unsplash.com/photo-1758613170846-e468188aee84?fm=jpg&q=80&w=1200&auto=format&fit=crop"
-                  alt="Four young friends walking outdoors together through a green park"
+                  src="https://images.pexels.com/photos/40350770/pexels-photo-40350770.jpeg?auto=compress&cs=tinysrgb&w=1400"
+                  alt="Smiling Indian university friends enjoying a sunny afternoon break outdoors on campus"
                   loading="lazy"
                 />
               </div>
-              <div class="awareness-card-body">
-                <span class="item-cat">Staying connected</span>
-                <h3>Notice when you start pulling away</h3>
-                <p>Skipping hobbies, ignoring messages, or feeling distant around friends are common early signals that your mind needs extra care.</p>
+              <div class="side-content">
+                <span class="item-cat">Support without judgment</span>
+                <h3>Reaching out early is a practical strength</h3>
+                <p>
+                  You do not have to wait for a crisis to talk to a counsellor or call a free helpline.
+                  Taking an early survey helps you notice patterns in mood, motivation, and focus so you can get steady guidance while things are still manageable.
+                </p>
+                <button class="btn-inline-link" data-goto="resources" type="button">See free Pune and India helplines</button>
               </div>
             </article>
 
-            <article class="awareness-card">
-              <div class="awareness-img-wrap">
+            <!-- Row 3: Rectangle Image Left, Text Right -->
+            <article class="side-row">
+              <div class="side-media">
                 <img
-                  src="https://images.pexels.com/photos/18144049/pexels-photo-18144049/free-photo-of-plants-on-windowsill-in-room.jpeg?auto=compress&cs=tinysrgb&w=1200"
-                  alt="Quiet sunlit room window with green plants on the windowsill"
+                  src="https://images.pexels.com/photos/4308104/pexels-photo-4308104.jpeg?auto=compress&cs=tinysrgb&w=1400"
+                  alt="Young Indian male and female students talking cheerfully while working together on a laptop"
                   loading="lazy"
                 />
               </div>
-              <div class="awareness-card-body">
-                <span class="item-cat">Daily rest</span>
-                <h3>Pay attention to sleep and energy</h3>
-                <p>Ongoing exhaustion, brain fog, or disrupted sleep lasting two weeks or more are worth looking at gently rather than ignoring.</p>
+              <div class="side-content">
+                <span class="item-cat">Daily rest and balance</span>
+                <h3>Pay attention to sleep, energy, and quiet habits</h3>
+                <p>
+                  Ongoing exhaustion, brain fog, disrupted sleep, or losing interest in hobbies for two weeks or longer are real signals worth listening to.
+                  Simple anchors like steady sleep, taking breaks outdoors, and short breathing resets help ground your routine alongside proper support.
+                </p>
+                <button class="btn-inline-link" data-goto="setup" type="button">Take the 3-minute survey</button>
               </div>
             </article>
           </div>
@@ -130,7 +186,7 @@
         <div class="container">
           <div class="band-head">
             <p class="kicker">Simple and private</p>
-            <h2>How the check-in works</h2>
+            <h2>How the survey works</h2>
           </div>
 
           <div class="steps-grid">
@@ -160,7 +216,7 @@
             <p class="kicker">Immediate support</p>
             <h2>Need a moment right now?</h2>
             <p class="muted">
-              You do not have to take the questionnaire to use this site. Go straight to our one-minute paced breathing tool or reach a free, confidential helpline.
+              You do not have to take the survey to use this site. Go straight to our one-minute paced breathing tool or reach a free, confidential helpline.
             </p>
           </div>
           <div class="action-row">
@@ -180,7 +236,7 @@
           <div class="page-intro">
             <p class="kicker">Before you start</p>
             <h1 id="setupHeading">Choose your age group</h1>
-            <p class="muted">This adjusts the wording of the questions and the advice shown at the end.</p>
+            <p class="muted">This adjusts the wording of the survey questions and the advice shown at the end.</p>
           </div>
 
           <div class="age-list" role="radiogroup" aria-label="Select your age group">
@@ -212,18 +268,18 @@
           <div class="consent-panel">
             <h3>Privacy and consent</h3>
             <p class="muted small-text">
-              Participation is completely voluntary and anonymous. This check-in helps build awareness of early emotional signs and does not diagnose depression or replace a qualified professional.
+              Participation is completely voluntary and anonymous. This survey helps build awareness of early emotional signs and does not diagnose depression or replace a qualified professional.
             </p>
 
             <label class="checkbox-row">
               <input type="checkbox" id="voluntaryConsent" />
-              <span>I understand this is an anonymous awareness check-in and not a medical diagnosis.</span>
+              <span>I understand this is an anonymous awareness survey and not a medical diagnosis.</span>
             </label>
 
             <div class="guardian-panel hidden" id="guardianConsentBox">
               <p class="guardian-title">Parent or guardian permission (for under 18)</p>
               <p class="small-text muted">
-                Because you are under 18, please confirm that a parent or legal guardian knows about this anonymous wellness check-in and agrees to your participation.
+                Because you are under 18, please confirm that a parent or legal guardian knows about this anonymous wellness survey and agrees to your participation.
               </p>
               <label class="checkbox-row">
                 <input type="checkbox" id="guardianConsent" />
@@ -235,13 +291,13 @@
           <div class="form-error hidden" id="setupError" role="alert"></div>
 
           <div class="step-footer">
-            <button class="btn btn-primary" id="beginQuestionsBtn" type="button">Continue to questions</button>
+            <button class="btn btn-primary" id="beginQuestionsBtn" type="button">Start survey</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: QUESTIONNAIRE ==================== -->
+    <!-- ==================== VIEW 3: SURVEY QUESTIONS ==================== -->
     <section class="view" id="view-quiz" aria-labelledby="quizQuestionText">
       <div class="container page-pad">
         <div class="content-sheet">
@@ -272,7 +328,7 @@
           <div class="quiz-footnote">
             <button class="btn-link-muted" id="exitQuizBtn" type="button">Leave and clear answers</button>
             <p class="draft-note hidden" id="placeholderBanner">
-              Draft questions active. Final team questions can be updated in <code>questions.js</code>.
+              Draft survey questions active. Final team questions can be updated in <code>questions.js</code>.
             </p>
           </div>
         </div>
@@ -300,7 +356,7 @@
               <span class="tier-label" id="resultTierBadge">Summary</span>
               <span class="muted small-text" id="resultAgeBadge">Ages 15–17</span>
             </div>
-            <h1 id="resultTitle">Your check-in summary</h1>
+            <h1 id="resultTitle">Your survey summary</h1>
             <p class="result-summary" id="resultDescription"></p>
 
             <div class="meter-block">
@@ -352,7 +408,7 @@
 
           <div class="result-footer">
             <button class="btn btn-primary" data-goto="resources" type="button">Open breathing tool and guides</button>
-            <button class="btn btn-secondary" id="retakeQuizBtn" type="button">Clear answers and start over</button>
+            <button class="btn btn-secondary" id="retakeQuizBtn" type="button">Clear answers and retake survey</button>
           </div>
         </div>
       </div>
@@ -444,7 +500,7 @@
             <p class="starter-line">“You do not have to fix anything—I just did not want to keep carrying this by myself.”</p>
           </div>
           <div class="mt-28">
-            <button class="btn btn-primary" data-goto="setup" type="button">Take the private check-in</button>
+            <button class="btn btn-primary" data-goto="setup" type="button">Take the private survey</button>
           </div>
         </div>
       </div>
@@ -474,17 +530,17 @@
     <div class="container footer-inner">
       <div>
         <span class="footer-brand">MindStep</span>
-        <p class="footer-note">Student mental health awareness platform (ages 12–22). Educational aid only; not a clinical diagnostic tool.</p>
+        <p class="footer-note">Student mental health awareness survey and support platform (ages 12–22). Educational aid only; not a clinical diagnostic tool.</p>
       </div>
       <div class="footer-links">
-        <button class="btn-link-muted" data-goto="setup" type="button">Check-In</button>
+        <button class="btn-link-muted" data-goto="setup" type="button">Survey</button>
         <button class="btn-link-muted" data-goto="resources" type="button">Resources</button>
         <button class="btn-link-muted" id="footerHelplineBtn" type="button">Helplines</button>
       </div>
     </div>
   </footer>
 
-  <script src="questions.js"></script>
-  <script src="app.js"></script>
+  <script src="questions.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

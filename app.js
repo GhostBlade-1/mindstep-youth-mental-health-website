@@ -144,7 +144,7 @@
     showView("home");
   });
 
-  document.getElementById("startCheckinHero").addEventListener("click", () => {
+  document.getElementById("startSurveyHero").addEventListener("click", () => {
     showView("setup");
   });
 
@@ -204,7 +204,7 @@
       return;
     }
     if (!voluntaryConsent.checked) {
-      showSetupError("Please confirm that you understand this is an anonymous awareness check-in.");
+      showSetupError("Please confirm that you understand this is an anonymous awareness survey.");
       return;
     }
     const isMinor = state.selectedAge === "12-14" || state.selectedAge === "15-17";
@@ -245,7 +245,7 @@
     quizAgeLabel.textContent = group.label;
     quizCounter.textContent = `${state.currentIndex + 1} of ${total}`;
     quizProgressFill.style.width = `${Math.round(((state.currentIndex + 1) / total) * 100)}%`;
-    quizDomainTag.textContent = q.domain || "Check-In";
+    quizDomainTag.textContent = q.domain || "Survey";
     quizPrefix.textContent = group.promptPrefix;
     quizQuestionText.textContent = q.text;
 
@@ -411,12 +411,12 @@
             text: "Regular sleep, time outdoors, and staying connected with friends make a real difference during busy weeks."
           },
           {
-            title: "Check in during heavy weeks",
-            text: "Mood can shift around exams or personal changes. You can return to this check-in whenever you want."
+            title: "Retake the survey during heavy weeks",
+            text: "Mood can shift around exams or personal changes. You can retake this survey whenever you want."
           },
           {
             title: "Look out for friends",
-            text: "When you are feeling steady, checking in on classmates who have gone quiet can mean a lot."
+            text: "When you are feeling steady, reaching out to classmates who have gone quiet can mean a lot."
           },
           {
             title: "Keep support numbers handy",
@@ -593,4 +593,111 @@
       breathCircle.classList.remove("expand");
     }
   });
+
+  // Full-Screen Auto-Sliding Rectangle Image Carousel
+  const sliderTrack = document.getElementById("sliderTrack");
+  const sliderDots = document.getElementById("sliderDots");
+  const heroPrevBtn = document.getElementById("heroPrevBtn");
+  const heroNextBtn = document.getElementById("heroNextBtn");
+  const heroSlider = document.getElementById("heroSlider");
+
+  const originalSlides = Array.from(sliderTrack.children);
+  const slideCount = originalSlides.length;
+
+  // Clone first slide at the end for seamless infinite forward sliding
+  const firstClone = originalSlides[0].cloneNode(true);
+  firstClone.setAttribute("aria-hidden", "true");
+  sliderTrack.appendChild(firstClone);
+
+  sliderDots.innerHTML = originalSlides
+    .map(
+      (_, idx) =>
+        `<button type="button" class="slider-dot${idx === 0 ? " active" : ""}" data-slide="${idx}" aria-label="Slide ${idx + 1}"></button>`
+    )
+    .join("");
+
+  const dotButtons = Array.from(sliderDots.querySelectorAll(".slider-dot"));
+  let currentSlide = 0;
+  let autoSlideTimer = null;
+  let isTransitioning = false;
+
+  function updateDots() {
+    const activeIdx = ((currentSlide % slideCount) + slideCount) % slideCount;
+    dotButtons.forEach((dot, idx) => {
+      dot.classList.toggle("active", idx === activeIdx);
+    });
+  }
+
+  function applyTrackTransform(animate) {
+    sliderTrack.classList.toggle("no-transition", !animate);
+    sliderTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+    if (!animate) {
+      void sliderTrack.offsetWidth;
+      sliderTrack.classList.remove("no-transition");
+    }
+    updateDots();
+  }
+
+  function nextSlide() {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    currentSlide += 1;
+    applyTrackTransform(true);
+  }
+
+  function prevSlide() {
+    if (isTransitioning) return;
+    if (currentSlide === 0) {
+      currentSlide = slideCount;
+      applyTrackTransform(false);
+    }
+    isTransitioning = true;
+    currentSlide -= 1;
+    applyTrackTransform(true);
+  }
+
+  function goToSlide(idx) {
+    if (isTransitioning) return;
+    currentSlide = idx;
+    applyTrackTransform(true);
+    startAutoSlide();
+  }
+
+  sliderTrack.addEventListener("transitionend", () => {
+    isTransitioning = false;
+    if (currentSlide >= slideCount) {
+      currentSlide = 0;
+      applyTrackTransform(false);
+    }
+  });
+
+  function startAutoSlide() {
+    clearInterval(autoSlideTimer);
+    autoSlideTimer = setInterval(() => {
+      if (!document.hidden && views.home.classList.contains("active")) {
+        nextSlide();
+      }
+    }, 4500);
+  }
+
+  heroNextBtn.addEventListener("click", () => {
+    nextSlide();
+    startAutoSlide();
+  });
+
+  heroPrevBtn.addEventListener("click", () => {
+    prevSlide();
+    startAutoSlide();
+  });
+
+  dotButtons.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      goToSlide(Number(dot.getAttribute("data-slide")));
+    });
+  });
+
+  heroSlider.addEventListener("mouseenter", () => clearInterval(autoSlideTimer));
+  heroSlider.addEventListener("mouseleave", startAutoSlide);
+
+  startAutoSlide();
 })();
