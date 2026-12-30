@@ -1,26 +1,18 @@
 /**
- * =========================================================================
- * MINDSTEP QUESTIONNAIRE FILE (EASY TO EDIT!)
- * =========================================================================
- * When your team finishes the final questions, you ONLY need to edit this file.
+ * MINDSTEP QUESTIONNAIRE FILE
  *
- * HOW TO UPDATE LATER:
- * 1. Change SHOW_PLACEHOLDER_NOTICE to false once your final questions are in.
+ * When your team finishes the final questions, you only need to edit this file.
+ *
+ * 1. Change SHOW_PLACEHOLDER_NOTICE to false once your final questions are added.
  * 2. Replace the items inside ageGroups["12-14"], ["15-17"], and ["18-22"].
- * 3. You can add as many questions as you want (5, 12, 20, etc.) — the website
- *    automatically calculates the percentage score and sorts students!
- * 4. If a question checks for severe distress/self-harm thoughts, set:
+ * 3. You can add any number of questions -- the site adjusts scoring automatically.
+ * 4. For any question checking severe distress or self-harm thoughts, set:
  *    isSafetyItem: true
- *    When answered at level 1 or higher, the site immediately highlights
- *    urgent free helplines at the top of the results page.
- * =========================================================================
  */
 
 window.MINDSTEP_CONFIG = {
-  // Set this to false once you replace the sample questions with your team's final questions
   SHOW_PLACEHOLDER_NOTICE: true,
 
-  // Answer choices shown for each age group (score goes from 0 = lowest to 3 = highest)
   answerScales: {
     "12-14": [
       { label: "Not at all", score: 0 },
@@ -42,40 +34,39 @@ window.MINDSTEP_CONFIG = {
     ]
   },
 
-  // Placeholder questions grouped by the 3 age groups
   ageGroups: {
     "12-14": {
-      label: "Ages 12–14 (Middle School)",
+      label: "Ages 12–14",
       promptPrefix: "Think about the last 2 weeks. How often did this happen?",
       questions: [
         {
           id: "q1",
-          domain: "Mood & Feelings",
+          domain: "Mood",
           text: "I felt sad, down, or easily annoyed for most of the day."
         },
         {
           id: "q2",
-          domain: "Interest & Fun",
-          text: "Things I usually enjoy (games, hobbies, sports, or hanging out) didn't feel fun anymore."
+          domain: "Interest and enjoyment",
+          text: "Things I usually enjoy, like hobbies, games, or sports, did not feel fun anymore."
         },
         {
           id: "q3",
-          domain: "Sleep & Energy",
-          text: "I had trouble sleeping, woke up very tired, or felt low on energy."
+          domain: "Sleep and energy",
+          text: "I had trouble sleeping, woke up tired, or felt low on energy."
         },
         {
           id: "q4",
-          domain: "School & Focus",
-          text: "It felt really hard to concentrate in class or finish homework."
+          domain: "School and focus",
+          text: "It felt hard to pay attention in class or finish homework."
         },
         {
           id: "q5",
-          domain: "Friends & Connection",
+          domain: "Friends and family",
           text: "I wanted to stay alone and avoid talking to friends or family."
         },
         {
           id: "q6",
-          domain: "Self-Worth & Safety",
+          domain: "Hope and safety",
           text: "I felt hopeless or felt like things would never get better.",
           isSafetyItem: true
         }
@@ -83,75 +74,75 @@ window.MINDSTEP_CONFIG = {
     },
 
     "15-17": {
-      label: "Ages 15–17 (High School / Jr. College)",
+      label: "Ages 15–17",
       promptPrefix: "Over the past 2 weeks, how often have you noticed the following?",
       questions: [
         {
           id: "q1",
-          domain: "Mood & Emotions",
-          text: "Feeling low, empty, or unusually irritable even during ordinary days."
+          domain: "Mood",
+          text: "Feeling low, flat, or unusually irritable even during ordinary days."
         },
         {
           id: "q2",
-          domain: "Interest & Motivation",
-          text: "Losing interest or pleasure in activities, hobbies, or goals that used to matter to you."
+          domain: "Interest and motivation",
+          text: "Losing interest or enjoyment in hobbies, routines, or goals that usually matter to you."
         },
         {
           id: "q3",
-          domain: "Sleep & Energy",
-          text: "Struggling to fall asleep, sleeping way too much, or feeling drained most of the day."
+          domain: "Sleep and energy",
+          text: "Having trouble falling asleep, sleeping much more than usual, or feeling drained."
         },
         {
           id: "q4",
-          domain: "Academic & Focus",
-          text: "Finding it difficult to focus on studies or feeling overwhelmed by exam and family expectations."
+          domain: "Focus and study pressure",
+          text: "Finding it difficult to focus on studies or feeling weighed down by expectations."
         },
         {
           id: "q5",
-          domain: "Social Connection",
-          text: "Pulling away from friends, avoiding messages, or feeling disconnected even around people."
+          domain: "Social connection",
+          text: "Pulling away from friends, avoiding messages, or feeling distant around people."
         },
         {
           id: "q6",
-          domain: "Self-Worth & Safety",
-          text: "Feeling hopeless about your future or feeling like you are a burden to others.",
+          domain: "Hope and safety",
+          text: "Feeling hopeless about the future or feeling like you are a burden to others.",
           isSafetyItem: true
         }
       ]
     },
 
     "18-22": {
-      label: "Ages 18–22 (College / Young Adult)",
+      label: "Ages 18–22",
       promptPrefix: "Over the past 2 weeks, how often have you experienced the following?",
       questions: [
         {
           id: "q1",
-          domain: "Mood & Emotions",
-          text: "Persistent feelings of sadness, numbness, or emotional heaviness."
+          domain: "Mood",
+          text: "Ongoing feelings of sadness, numbness, or emotional heaviness."
         },
         {
           id: "q2",
-          domain: "Interest & Purpose",
-          text: "Little interest or satisfaction in classes, hobbies, or things you normally look forward to."
+          domain: "Interest and purpose",
+          text: "Little interest or satisfaction in classes, hobbies, or activities you normally look forward to."
         },
         {
           id: "q3",
-          domain: "Sleep & Energy",
-          text: "Disrupted sleep patterns, constant fatigue, or noticeable changes in appetite."
+          domain: "Sleep and energy",
+          text: "Disrupted sleep, persistent fatigue, or noticeable shifts in appetite."
         },
         {
           id: "q4",
-          domain: "Focus & Pressure",
-          text: "Difficulty concentrating, making decisions, or coping with academic and career stress."
+          domain: "Focus and pressure",
+          text: "Difficulty concentrating, making decisions, or keeping up with academic and life stress."
         },
         {
           id: "q5",
-          domain: "Social Connection",
-          text: "Withdrawing from friends, peers, or support circles and keeping struggles hidden."
+          domain: "Social connection",
+          text: "Withdrawing from friends or peers and keeping struggles to yourself."
         },
         {
           id: "q6",
-          domain: "Self-Worth & Safety",
+          domain: "Hope and safety",
           text: "Feeling hopeless, trapped, or having thoughts that life is not worth carrying on.",
           isSafetyItem: true
         }

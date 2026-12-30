@@ -1,95 +1,89 @@
 /**
- * MindStep — Youth Mental Health Awareness Application Logic
- * Pure client-side JavaScript: private, anonymous, zero tracking.
+ * MindStep — Client-side application logic
+ * Anonymous, private, no external tracking.
  */
 
 (function () {
   const HELPLINES = [
     {
-      name: "Tele-MANAS (Govt. of India)",
+      name: "Tele-MANAS (Government of India)",
       number: "14416",
       displayNumber: "14416 / 1-800-891-4416",
-      hours: "24/7 • Toll-Free",
-      languages: "English, Hindi, Marathi & 20+ languages",
-      description: "Free, confidential mental health counselling by trained professionals across India.",
-      category: "helpline"
+      hours: "24/7, toll-free",
+      languages: "English, Hindi, Marathi, and 20+ regional languages",
+      description: "Free, confidential counselling from trained mental health professionals across India."
     },
     {
       name: "Connecting Trust (Pune)",
       number: "+919922001122",
-      displayNumber: "+91 99220 01122 / 99220 04305",
-      hours: "12:00 PM – 8:00 PM Daily",
+      displayNumber: "+91 99220 01122",
+      hours: "12:00 PM to 8:00 PM daily",
       languages: "English, Hindi, Marathi",
-      description: "Pune-based emotional support helpline offering non-judgmental, compassionate listening.",
-      category: "helpline"
+      description: "Pune-based emotional support helpline offering private, non-judgmental listening."
     },
     {
-      name: "iCall (TISS Helpline)",
+      name: "iCall (TISS)",
       number: "+919152987821",
       displayNumber: "9152987821",
-      hours: "Mon – Sat • 10:00 AM – 8:00 PM",
+      hours: "Mon to Sat, 10:00 AM to 8:00 PM",
       languages: "English, Hindi, Marathi",
-      description: "Free telephone and email psychosocial counselling by trained mental health professionals.",
-      category: "helpline"
+      description: "Free telephone and email psychosocial counselling by trained professionals."
     },
     {
-      name: "KIRAN National Mental Health Helpline",
+      name: "KIRAN National Helpline",
       number: "18005990019",
       displayNumber: "1800-599-0019",
-      hours: "24/7 • Toll-Free",
+      hours: "24/7, toll-free",
       languages: "13 Indian languages",
-      description: "National support helpline for anxiety, low mood, stress, and early mental health guidance.",
-      category: "helpline"
+      description: "National support helpline for anxiety, low mood, and early mental health guidance."
     }
   ];
 
   const EXTRA_RESOURCES = [
     {
-      title: "5-4-3-2-1 Grounding Technique",
+      title: "5-4-3-2-1 grounding check",
       category: "selfcare",
-      tag: "Everyday Self-Care",
-      body: "When anxious thoughts spiral, name 5 things you can see, 4 you can touch, 3 you can hear, 2 you can smell, and 1 you can taste."
+      tag: "Self-care",
+      body: "When anxious thoughts build up, quietly name 5 things you can see, 4 you can feel, 3 you can hear, 2 you can smell, and 1 you can taste."
     },
     {
-      title: "Protect Your Sleep Rhythm",
+      title: "Keep a steady sleep anchor",
       category: "selfcare",
-      tag: "Everyday Self-Care",
-      body: "Poor sleep amplifies low mood. Try putting screens away 30 minutes before bed, keeping a steady wake time, and getting 10 minutes of morning sunlight."
+      tag: "Self-care",
+      body: "Short sleep makes low mood heavier. Try putting screens down 30 minutes before sleep and waking up at roughly the same time."
     },
     {
-      title: "Brain Dump Journaling",
+      title: "Five-minute paper unload",
       category: "selfcare",
-      tag: "Everyday Self-Care",
-      body: "Spend 5 minutes writing down everything stressing you out without editing. Seeing worries on paper helps separate facts from harsh self-criticism."
+      tag: "Self-care",
+      body: "Write down everything on your mind on scrap paper without editing. Getting worries out of your head makes them easier to sort."
     },
     {
-      title: "Talking to a Parent, Teacher, or Counsellor",
+      title: "Opening up to a trusted adult",
       category: "talking",
-      tag: "Reaching Out",
-      body: "If saying it out loud feels hard, try texting or writing a short note: 'I've been feeling really low lately and I could use some support.'"
+      tag: "Talking to others",
+      body: "If saying it face to face feels difficult, send a brief message to a parent, teacher, or counsellor: 'I have been feeling low lately and could use support.'"
     },
     {
-      title: "How to Support a Friend Who Seems Down",
+      title: "Supporting a friend who seems withdrawn",
       category: "talking",
-      tag: "Helping a Friend",
-      body: "Listen without rushing to fix it. Say 'I'm glad you told me.' If they mention feeling unsafe, help them connect with a trusted adult or Tele-MANAS (14416)."
+      tag: "Talking to others",
+      body: "Listen without rushing to give advice. If they mention feeling unsafe or hopeless, help them reach a trusted adult or Tele-MANAS at 14416."
     },
     {
-      title: "Campus & School Counselling Cells",
+      title: "School and college counselling cells",
       category: "talking",
-      tag: "Student Support",
-      body: "Most schools and colleges have a student counsellor or mentor cell. Speaking with them early is confidential and completely normal."
+      tag: "Talking to others",
+      body: "Most schools and colleges have a student counsellor or mentor cell. Speaking with them early is confidential and routine."
     }
   ];
 
-  // Application State
   const state = {
     selectedAge: null,
     currentIndex: 0,
-    answers: {} // { questionId: score }
+    answers: {}
   };
 
-  // DOM References
   const views = {
     home: document.getElementById("view-home"),
     setup: document.getElementById("view-setup"),
@@ -100,14 +94,13 @@
   };
 
   const navLinks = document.querySelectorAll(".nav-link");
-  const ageCards = document.querySelectorAll(".age-card");
+  const ageOptions = document.querySelectorAll(".age-option");
   const voluntaryConsent = document.getElementById("voluntaryConsent");
   const guardianConsentBox = document.getElementById("guardianConsentBox");
   const guardianConsent = document.getElementById("guardianConsent");
   const setupError = document.getElementById("setupError");
   const beginQuestionsBtn = document.getElementById("beginQuestionsBtn");
 
-  // Quiz Elements
   const placeholderBanner = document.getElementById("placeholderBanner");
   const quizAgeLabel = document.getElementById("quizAgeLabel");
   const quizCounter = document.getElementById("quizCounter");
@@ -119,11 +112,9 @@
   const prevQuestionBtn = document.getElementById("prevQuestionBtn");
   const nextQuestionBtn = document.getElementById("nextQuestionBtn");
 
-  // Modal Elements
   const helplineModal = document.getElementById("helplineModal");
   const modalHelplineList = document.getElementById("modalHelplineList");
 
-  // ==================== VIEW ROUTING ====================
   function showView(viewName) {
     Object.keys(views).forEach((key) => {
       views[key].classList.toggle("active", key === viewName);
@@ -141,15 +132,11 @@
   }
 
   navLinks.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      showView(btn.getAttribute("data-view"));
-    });
+    btn.addEventListener("click", () => showView(btn.getAttribute("data-view")));
   });
 
   document.querySelectorAll("[data-goto]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      showView(btn.getAttribute("data-goto"));
-    });
+    btn.addEventListener("click", () => showView(btn.getAttribute("data-goto")));
   });
 
   document.getElementById("brandHomeBtn").addEventListener("click", (e) => {
@@ -161,7 +148,7 @@
     showView("setup");
   });
 
-  // ==================== HELPLINE MODAL ====================
+  // Helpline Dialog
   function openModal() {
     helplineModal.classList.remove("hidden");
   }
@@ -183,27 +170,26 @@
     if (e.key === "Escape") closeModal();
   });
 
-  function renderHelplineCard(item) {
+  function renderHelplineRow(item) {
     return `
-      <div class="helpline-card">
+      <div class="helpline-row">
         <div>
           <h4>${item.name}</h4>
-          <p class="helpline-meta">${item.hours} • ${item.languages}</p>
-          <p class="helpline-meta" style="margin-top:6px;">${item.description}</p>
+          <p class="helpline-meta">${item.hours} &middot; ${item.languages}</p>
         </div>
-        <a class="helpline-call" href="tel:${item.number}">📞 Call ${item.displayNumber}</a>
+        <a class="helpline-phone" href="tel:${item.number}">${item.displayNumber}</a>
       </div>
     `;
   }
 
-  modalHelplineList.innerHTML = HELPLINES.map(renderHelplineCard).join("");
+  modalHelplineList.innerHTML = HELPLINES.map(renderHelplineRow).join("");
 
-  // ==================== SETUP & CONSENT ====================
-  ageCards.forEach((card) => {
-    card.addEventListener("click", () => {
-      ageCards.forEach((c) => c.classList.remove("selected"));
-      card.classList.add("selected");
-      state.selectedAge = card.getAttribute("data-age");
+  // Setup & Consent
+  ageOptions.forEach((option) => {
+    option.addEventListener("click", () => {
+      ageOptions.forEach((el) => el.classList.remove("selected"));
+      option.classList.add("selected");
+      state.selectedAge = option.getAttribute("data-age");
 
       const isMinor = state.selectedAge === "12-14" || state.selectedAge === "15-17";
       guardianConsentBox.classList.toggle("hidden", !isMinor);
@@ -214,16 +200,16 @@
 
   beginQuestionsBtn.addEventListener("click", () => {
     if (!state.selectedAge) {
-      showSetupError("Please select your age group to continue.");
+      showSetupError("Please choose your age group to continue.");
       return;
     }
     if (!voluntaryConsent.checked) {
-      showSetupError("Please confirm that you understand this is a voluntary awareness check-in.");
+      showSetupError("Please confirm that you understand this is an anonymous awareness check-in.");
       return;
     }
     const isMinor = state.selectedAge === "12-14" || state.selectedAge === "15-17";
     if (isMinor && !guardianConsent.checked) {
-      showSetupError("Because you are under 18, please confirm parent/guardian permission before starting.");
+      showSetupError("Please confirm parent or guardian permission before starting.");
       return;
     }
 
@@ -239,7 +225,7 @@
     setupError.classList.remove("hidden");
   }
 
-  // ==================== QUESTIONNAIRE ENGINE ====================
+  // Questionnaire
   function getActiveGroup() {
     return window.MINDSTEP_CONFIG.ageGroups[state.selectedAge];
   }
@@ -257,9 +243,9 @@
 
     placeholderBanner.classList.toggle("hidden", !config.SHOW_PLACEHOLDER_NOTICE);
     quizAgeLabel.textContent = group.label;
-    quizCounter.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+    quizCounter.textContent = `${state.currentIndex + 1} of ${total}`;
     quizProgressFill.style.width = `${Math.round(((state.currentIndex + 1) / total) * 100)}%`;
-    quizDomainTag.textContent = q.domain || "Wellness Check-In";
+    quizDomainTag.textContent = q.domain || "Check-In";
     quizPrefix.textContent = group.promptPrefix;
     quizQuestionText.textContent = q.text;
 
@@ -269,10 +255,10 @@
     scale.forEach((opt) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "option-btn" + (currentAnswer === opt.score ? " selected" : "");
+      btn.className = "option-row" + (currentAnswer === opt.score ? " selected" : "");
       btn.innerHTML = `
         <span>${opt.label}</span>
-        <span class="option-radio" aria-hidden="true"></span>
+        <span class="radio-dot" aria-hidden="true"></span>
       `;
       btn.addEventListener("click", () => {
         state.answers[q.id] = opt.score;
@@ -284,7 +270,7 @@
     prevQuestionBtn.style.visibility = state.currentIndex === 0 ? "hidden" : "visible";
     nextQuestionBtn.disabled = currentAnswer === undefined;
     nextQuestionBtn.textContent =
-      state.currentIndex === total - 1 ? "See My Private Summary →" : "Next Question →";
+      state.currentIndex === total - 1 ? "See summary" : "Next";
   }
 
   prevQuestionBtn.addEventListener("click", () => {
@@ -322,7 +308,7 @@
     guardianConsent.checked = false;
   }
 
-  // ==================== SORTING & RESULTS ENGINE ====================
+  // Results & Sorting
   function renderResults() {
     const group = getActiveGroup();
     const scale = getActiveScale();
@@ -341,7 +327,7 @@
         safetyTriggered = true;
       }
 
-      const d = q.domain || "General Well-Being";
+      const d = q.domain || "General";
       if (!domainTotals[d]) domainTotals[d] = { score: 0, max: 0 };
       domainTotals[d].score += score;
       domainTotals[d].max += maxPerQuestion;
@@ -349,7 +335,6 @@
 
     const percent = maxTotal > 0 ? Math.round((totalScore / maxTotal) * 100) : 0;
 
-    // Sort student into one of 4 supportive bands
     let tierKey = "low";
     if (safetyTriggered || percent >= 75) {
       tierKey = "elevated";
@@ -361,46 +346,41 @@
 
     const tierDetails = getTierContent(tierKey, state.selectedAge);
 
-    // Populate UI
-    const crisisBanner = document.getElementById("crisisBanner");
-    crisisBanner.classList.toggle("hidden", tierKey !== "elevated");
+    document.getElementById("crisisBanner").classList.toggle("hidden", tierKey !== "elevated");
 
     const badge = document.getElementById("resultTierBadge");
-    badge.className = `result-tier-badge tier-${tierKey}`;
+    badge.className = `tier-label tier-${tierKey}`;
     badge.textContent = tierDetails.badge;
 
     document.getElementById("resultAgeBadge").textContent = group.label;
     document.getElementById("resultTitle").textContent = tierDetails.title;
     document.getElementById("resultDescription").textContent = tierDetails.summary;
-    document.getElementById("resultMeterFill").style.width = `${Math.max(percent, 8)}%`;
+    document.getElementById("resultMeterFill").style.width = `${Math.max(percent, 6)}%`;
 
-    // Domain Breakdown
     const domainList = document.getElementById("domainBreakdownList");
     domainList.innerHTML = Object.entries(domainTotals)
       .map(([name, val]) => {
         const pct = Math.round((val.score / val.max) * 100);
         const levelText =
-          pct >= 67 ? "Needs extra care" : pct >= 34 ? "Worth watching" : "Looking steady";
+          pct >= 67 ? "Needs attention" : pct >= 34 ? "Some strain" : "Steady";
         return `
           <div class="domain-row">
             <div class="domain-row-head">
-              <span>${name}</span>
+              <span class="domain-row-name">${name}</span>
               <span class="muted">${levelText}</span>
             </div>
             <div class="domain-bar-bg">
-              <div class="domain-bar-fill" style="width:${Math.max(pct, 6)}%"></div>
+              <div class="domain-bar-fill" style="width:${Math.max(pct, 4)}%"></div>
             </div>
           </div>
         `;
       })
       .join("");
 
-    // Recommended Steps
-    const recGrid = document.getElementById("recommendedStepsGrid");
-    recGrid.innerHTML = tierDetails.steps
+    document.getElementById("recommendedStepsGrid").innerHTML = tierDetails.steps
       .map(
         (step) => `
-          <div class="rec-card">
+          <div class="rec-item">
             <h4>${step.title}</h4>
             <p>${step.text}</p>
           </div>
@@ -408,112 +388,111 @@
       )
       .join("");
 
-    // Helplines
-    document.getElementById("resultHelplines").innerHTML = HELPLINES.map(renderHelplineCard).join("");
+    document.getElementById("resultHelplines").innerHTML = HELPLINES.map(renderHelplineRow).join("");
   }
 
   function getTierContent(tier, ageGroup) {
     const trustedPerson =
       ageGroup === "12-14"
-        ? "a parent, school counsellor, or favourite teacher"
+        ? "a parent, school counsellor, or trusted teacher"
         : ageGroup === "15-17"
-        ? "a parent, school/college counsellor, mentor, or trusted older sibling"
+        ? "a parent, school or college counsellor, mentor, or older sibling"
         : "your college counselling cell, a close friend, family member, or professional therapist";
 
     const plans = {
       low: {
-        badge: "Zone 1 • Steady & Balanced",
-        title: "Your Check-In Looks Relatively Steady",
+        badge: "Low strain",
+        title: "Things look fairly steady right now",
         summary:
-          "Your answers suggest low signs of ongoing emotional strain right now. That is a great place to be—and checking in regularly helps you keep it that way.",
+          "Your responses point to low signs of ongoing emotional strain at the moment. Keeping simple daily habits in place helps protect that balance.",
         steps: [
           {
-            title: "Keep Your Anchors Strong",
-            text: "Protect your sleep schedule, movement, and time with people who make you feel safe and understood."
+            title: "Protect your basics",
+            text: "Regular sleep, time outdoors, and staying connected with friends make a real difference during busy weeks."
           },
           {
-            title: "Check In Monthly",
-            text: "Mood shifts often happen around exams or big life changes. Come back anytime you want a quiet reflection."
+            title: "Check in during heavy weeks",
+            text: "Mood can shift around exams or personal changes. You can return to this check-in whenever you want."
           },
           {
-            title: "Be a Safe Friend",
-            text: "When you are doing okay, checking in on classmates who seem quiet can make a huge difference."
+            title: "Look out for friends",
+            text: "When you are feeling steady, checking in on classmates who have gone quiet can mean a lot."
           },
           {
-            title: "Know Where Support Lives",
-            text: "Bookmark our Resources tab so you or a friend always have free, trusted helplines within reach."
+            title: "Keep support numbers handy",
+            text: "The Resources page lists free India and Pune helplines you can save for yourself or share if needed."
           }
         ]
       },
       mild: {
-        badge: "Zone 2 • Mild Strain",
-        title: "You May Be Carrying Some Everyday Stress",
+        badge: "Mild strain",
+        title: "You may be carrying some everyday stress",
         summary:
-          "Your answers point to mild signs of emotional tiredness or stress. This is very common for students, and taking small steps now can stop it from piling up.",
+          "Your answers suggest mild signs of tiredness or stress. That is common for students, and addressing it early keeps it from building up.",
         steps: [
           {
-            title: "Share a Little With Someone You Trust",
-            text: `You do not need a big speech—telling ${trustedPerson} that you have been feeling a bit stretched lately helps lighten the load.`
+            title: "Mention it to someone you trust",
+            text: `Letting ${trustedPerson} know that things have felt a bit stretched lately takes pressure off.`
           },
           {
-            title: "Reset One Daily Habit",
-            text: "Pick just one small anchor this week: a consistent bedtime, a 15-minute walk without your phone, or short study breaks."
+            title: "Adjust one routine",
+            text: "Pick one small anchor this week: an earlier bedtime, a short walk without your phone, or planned study breaks."
           },
           {
-            title: "Try 1-Minute Grounding",
-            text: "Use the guided breathing circle on our Resources page whenever school or social stress spikes."
+            title: "Use a quick reset",
+            text: "Try the paced breathing exercise on the Resources page when stress spikes."
           },
           {
-            title: "Watch for Patterns",
-            text: "If these feelings stick around for more than two weeks or get heavier, consider speaking with a counsellor."
+            title: "Notice if it lingers",
+            text: "If these feelings stay around for more than two weeks or get heavier, speaking with a counsellor is a good next step."
           }
         ]
       },
       moderate: {
-        badge: "Zone 3 • Moderate Support Recommended",
-        title: "Things Have Been Feeling Heavy Lately",
+        badge: "Moderate support recommended",
+        title: "Things have been feeling heavy lately",
         summary:
-          "Your answers suggest noticeable emotional strain that deserves real care—not just pushing through alone. Reaching out early is one of the smartest things you can do.",
+          "Your answers show noticeable emotional strain. You do not have to push through this alone—talking to someone early makes it much easier to manage.",
         steps: [
           {
-            title: "Talk to Someone Soon",
-            text: `Please consider opening up this week to ${trustedPerson}. Letting someone in makes the next step much easier.`
+            title: "Talk to someone this week",
+            text: `Consider opening up to ${trustedPerson} about how you have been feeling over the past couple of weeks.`
           },
           {
-            title: "Speak With a Free Counsellor",
-            text: "Calling Tele-MANAS (14416) or Connecting Trust Pune is free, confidential, and does not require you to be in a crisis."
+            title: "Try a free helpline",
+            text: "Tele-MANAS (14416) and Connecting Trust Pune are free, confidential, and open even if you just want to talk things through."
           },
           {
-            title: "Lower the Pressure Temporarily",
-            text: "Focus on essentials: eating regularly, resting, and breaking tasks into tiny 10-minute steps instead of expecting perfection."
+            title: "Simplify your week",
+            text: "Focus on eating regularly, resting, and breaking assignments into small 10-minute pieces."
           },
           {
-            title: "Avoid Isolating Yourself",
-            text: "Even sitting near family or sending one honest message to a friend helps interrupt the feeling of being alone."
+            title: "Stay connected",
+            text: "Spending time around family or sending one honest message to a friend helps counter isolation."
           }
         ]
       },
       elevated: {
-        badge: "Zone 4 • Priority Support",
-        title: "You Deserve Immediate Care & Support",
+        badge: "Priority support",
+        title: "You deserve direct support right now",
         summary:
-          "Your answers show signs of significant distress right now. Please remember that feeling this way is treatable and temporary—and you do not have to handle it by yourself.",
+          "Your responses point to significant distress at the moment. Feeling this way is treatable and does not have to be permanent—please reach out today.",
         steps: [
           {
-            title: "Reach Out Today",
-            text: `Please tell ${trustedPerson} how hard things have been feeling today, or call Tele-MANAS at 14416 (24/7, free, confidential).`
+            title: "Reach out today",
+            text: `Tell ${trustedPerson} how difficult things have been feeling, or call Tele-MANAS at 14416 (24/7, free, confidential).`
           },
           {
-            title: "Connect With a Professional",
-            text: "A qualified doctor, psychologist, or counsellor can help you build a gentle plan to start feeling better safely."
+            title: "Speak with a professional",
+            text: "A doctor, psychologist, or trained counsellor can help you build a clear, safe plan to feel better."
           },
           {
-            title: "Stay Around Safe People",
-            text: "If tonight feels heavy, try not to stay completely alone—sit with family, a roommate, or stay on a call with someone kind."
+            title: "Do not stay completely alone",
+            text: "If today feels overwhelming, sit near family, a roommate, or stay on a call with someone you trust."
           },
           {
-            title: "Take It One Hour at a Time",
-            text: "You do not have to solve the whole semester or year today. Just focus on staying safe and getting through the next hour."
+            title: "Take one hour at a time",
+            text: "You do not need to solve everything this week. Focus first on staying safe and getting support today."
           }
         ]
       }
@@ -522,9 +501,9 @@
     return plans[tier];
   }
 
-  // ==================== RESOURCES DIRECTORY ====================
+  // Resources Directory
   const resourceGrid = document.getElementById("resourceDirectoryGrid");
-  const filterPills = document.querySelectorAll(".filter-pill");
+  const filterTabs = document.querySelectorAll(".filter-tab");
 
   function renderDirectory(filter) {
     const items = [];
@@ -532,12 +511,16 @@
     if (filter === "all" || filter === "helpline") {
       HELPLINES.forEach((h) => {
         items.push(`
-          <article class="info-card">
-            <span class="edu-tag">Free Helpline</span>
-            <h3>${h.name}</h3>
-            <p>${h.description}</p>
-            <p class="helpline-meta" style="margin:8px 0 14px;">${h.hours} • ${h.languages}</p>
-            <a class="helpline-call" href="tel:${h.number}">📞 Call ${h.displayNumber}</a>
+          <article class="resource-card">
+            <div>
+              <span class="item-cat">Helpline</span>
+              <h3>${h.name}</h3>
+              <p>${h.description}</p>
+              <p class="helpline-meta" style="margin-top:8px;">${h.hours} &middot; ${h.languages}</p>
+            </div>
+            <div>
+              <a class="helpline-phone" href="tel:${h.number}">Call ${h.displayNumber}</a>
+            </div>
           </article>
         `);
       });
@@ -546,10 +529,12 @@
     EXTRA_RESOURCES.forEach((r) => {
       if (filter === "all" || filter === r.category) {
         items.push(`
-          <article class="info-card">
-            <span class="edu-tag">${r.tag}</span>
-            <h3>${r.title}</h3>
-            <p>${r.body}</p>
+          <article class="resource-card">
+            <div>
+              <span class="item-cat">${r.tag}</span>
+              <h3>${r.title}</h3>
+              <p>${r.body}</p>
+            </div>
           </article>
         `);
       }
@@ -558,17 +543,17 @@
     resourceGrid.innerHTML = items.join("");
   }
 
-  filterPills.forEach((pill) => {
-    pill.addEventListener("click", () => {
-      filterPills.forEach((p) => p.classList.remove("active"));
-      pill.classList.add("active");
-      renderDirectory(pill.getAttribute("data-filter"));
+  filterTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      filterTabs.forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      renderDirectory(tab.getAttribute("data-filter"));
     });
   });
 
   renderDirectory("all");
 
-  // ==================== GUIDED BREATHING TIMER ====================
+  // Breathing Exercise
   const breathToggleBtn = document.getElementById("breathToggleBtn");
   const breathCircle = document.getElementById("breathCircle");
   const breathLabel = document.getElementById("breathLabel");
@@ -578,9 +563,9 @@
   let breathTimeout = null;
 
   const breathPhases = [
-    { label: "Inhale", instruction: "Breathe in gently through your nose (4s)...", expand: true, ms: 4000 },
-    { label: "Hold", instruction: "Hold softly (4s)...", expand: true, ms: 4000 },
-    { label: "Exhale", instruction: "Let the air out slowly (4s)...", expand: false, ms: 4000 }
+    { label: "Inhale", instruction: "Breathe in slowly (4 seconds)", expand: true, ms: 4000 },
+    { label: "Hold", instruction: "Hold gently (4 seconds)", expand: true, ms: 4000 },
+    { label: "Exhale", instruction: "Breathe out slowly (4 seconds)", expand: false, ms: 4000 }
   ];
 
   function runBreathPhase(idx) {
@@ -598,13 +583,13 @@
   breathToggleBtn.addEventListener("click", () => {
     breathRunning = !breathRunning;
     if (breathRunning) {
-      breathToggleBtn.textContent = "Pause Exercise";
+      breathToggleBtn.textContent = "Pause";
       runBreathPhase(0);
     } else {
       clearTimeout(breathTimeout);
-      breathToggleBtn.textContent = "Start Breathing Exercise";
+      breathToggleBtn.textContent = "Start breathing";
       breathLabel.textContent = "Breathe";
-      breathInstruction.textContent = "Paused — take your time";
+      breathInstruction.textContent = "Paused";
       breathCircle.classList.remove("expand");
     }
   });
