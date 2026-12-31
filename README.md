@@ -1,15 +1,21 @@
-# MindStep — Student Well-Being Survey Website (v10)
+# MindStep — Student Well-Being Survey Website (v11)
 
-A private, anonymous mental health awareness website and 25-question Easy English Student Well-Being Survey for Indian students aged 12 to 22, built directly on top of v9.
+Full-stack student well-being awareness website built on **Cloudflare Pages + Cloudflare D1** with email login (strictly 1 response per email), a 25-question Easy English survey, and a live anonymous Statistics page.
 
-## What Is Included in v10
-- `index.html` — Preserves all 7 unique co-ed Indian school and college student photos from v9 (zero duplicates, both boys and girls), full-screen auto-sliding rectangle hero with bottom-aligned text overlay, alternating awareness rows, age & consent gate (with under-18 guardian permission), 6-step grouped 25-question survey, non-diagnostic 5-domain reflection summary, breathing tool, Early Signs guide, and `?v=10` cache-busting.
-- `styles.css` — Soft rounded panels, Nunito & Nunito Sans typography, `object-position: center 22%` portrait framing, mobile-friendly 0–4 Likert scale buttons, and full-width responsive layout.
-- `questions.js` — Complete 25-question Preliminary Student Well-Being Questionnaire (Section A: Q1–Q5, Section B: Q6–Q25 across 5 domains on a 0–4 scale) plus research and use notes.
-- `app.js` — 6-step grouped survey engine, validation, non-diagnostic 5-domain summary, supportive helpline banner trigger, anonymous pilot CSV export, breathing timer, and India/Pune helpline directory.
+## Files Included
+- `index.html`, `styles.css`, `questions.js`, `app.js` — Frontend preserving all 7 unique co-ed Indian student photos from v9/v10, email login/sign-up screen, 6-step grouped 25-question survey, non-diagnostic 5-domain summary, live Statistics page, breathing tool, and India/Pune helplines (`?v=11`).
+- `schema.sql` — SQLite schema for Cloudflare D1 (`users` and `responses` tables).
+- `server/auth.js` — Native Web Crypto PBKDF2 password hashing, SHA-256 email hashing, and HMAC-SHA256 `HttpOnly` session cookies (zero external npm packages).
+- `functions/api/register.js` — `POST /api/register`
+- `functions/api/login.js` — `POST /api/login`
+- `functions/api/logout.js` — `POST /api/logout`
+- `functions/api/me.js` — `GET /api/me`
+- `functions/api/submit.js` — `POST /api/submit` (enforces 1 response per email and stores answers under a one-way `user_hash`)
+- `functions/api/stats.js` — `GET /api/stats` (returns aggregated group statistics only; unlocks full charts after 5 responses)
 
-## Research & Ethics Notice
-This preliminary questionnaire is an early research draft and is **not** a medical test or diagnostic tool. Have a qualified mental-health professional review the items before formal research or screening use.
-
-## Editing Questions After Review
-Open `questions.js` to adjust wording, options, or domain groupings — the survey pages, results breakdown, and CSV export update automatically.
+## Cloudflare Pages Setup Checklist
+1. Create a D1 database named `mindstep-db` in Cloudflare Dashboard -> **Storage & Databases -> D1 SQL Database**.
+2. Open `mindstep-db` -> **Console** and run the contents of `schema.sql`.
+3. In your Cloudflare Pages project -> **Settings -> Bindings**, bind `mindstep-db` with Variable name `DB`.
+4. In **Settings -> Variables and Secrets**, add an encrypted secret named `SESSION_SECRET` (any random 32+ character string).
+5. Push these files to your GitHub `main` branch so Cloudflare Pages deploys both the frontend and `functions/api/*`.

@@ -1,16 +1,17 @@
 /* ============================================================================
-   MindStep — Application Logic
-   Powers navigation, consent flow, 6-step grouped 25-question survey,
-   non-diagnostic 5-domain reflection summary, CSV pilot export, breathing tool,
-   helpline modal, and full-screen rectangle hero slider.
+   MindStep v11 — Application Logic
+   Includes email authentication (1 response per email), Cloudflare Pages
+   Functions + D1 backend submission, live community statistics, 6-step grouped
+   25-question survey, non-diagnostic 5-domain summary, breathing tool, and
+   full-screen co-ed Indian student hero carousel.
    ============================================================================ */
 
 (function () {
   "use strict";
 
   const SURVEY = window.MINDSTEP_SURVEY;
+  const IS_FILE_PROTOCOL = window.location.protocol === "file:";
 
-  // Verified India & Pune Free Mental Health Helplines
   const HELPLINES = [
     {
       name: "Tele-MANAS (Govt. of India)",
@@ -42,7 +43,6 @@
     }
   ];
 
-  // Resource Hub Directory Items
   const RESOURCE_ITEMS = [
     ...HELPLINES.map((h) => ({
       category: "helpline",
@@ -90,7 +90,6 @@
     }
   ];
 
-  // Domain-specific supportive guidance
   const DOMAIN_TIPS = {
     mood: {
       title: "Caring for heavy or shifting moods",
@@ -114,7 +113,6 @@
     }
   };
 
-  // Age-specific supportive guidance
   const AGE_TIPS = {
     "12-14": {
       title: "Loop in a parent, guardian, or trusted teacher",
@@ -130,7 +128,6 @@
     }
   };
 
-  // Build ordered 6 survey steps: Step 0 = Section A, Steps 1..5 = Section B domains
   const SURVEY_STEPS = [
     {
       kind: "sectionA",
@@ -155,31 +152,50 @@
     })
   ];
 
-  // Application State (kept strictly in browser memory)
+  // Application State
   const state = {
+    user: null, // { email, has_submitted }
+    authMode: "login", // "login" | "register"
+    isSubmitting: false,
     ageGroup: null,
     currentStepIndex: 0,
-    sectionA: {
-      q1: "",
-      q2: "",
-      q3: "",
-      q4: "",
-      q5: ""
-    },
-    sectionB: {} // maps "q6".."q25" -> 0..4
+    sectionA: { q1: "", q2: "", q3: "", q4: "", q5: "" },
+    sectionB: {}
   };
 
-  // DOM References
+  // Views
   const views = {
     home: document.getElementById("view-home"),
+    auth: document.getElementById("view-auth"),
     setup: document.getElementById("view-setup"),
     quiz: document.getElementById("view-quiz"),
     results: document.getElementById("view-results"),
+    stats: document.getElementById("view-stats"),
     resources: document.getElementById("view-resources"),
     learn: document.getElementById("view-learn")
   };
 
   const navLinks = document.querySelectorAll(".nav-link");
+  const headerAuthBtn = document.getElementById("headerAuthBtn");
+  const headerSurveyBtn = document.getElementById("headerSurveyBtn");
+
+  // Auth DOM
+  const authHeading = document.getElementById("authHeading");
+  const tabSignIn = document.getElementById("tabSignIn");
+  const tabRegister = document.getElementById("tabRegister");
+  const authForm = document.getElementById("authForm");
+  const authEmail = document.getElementById("authEmail");
+  const authPassword = document.getElementById("authPassword");
+  const authConfirmWrap = document.getElementById("authConfirmWrap");
+  const authPasswordConfirm = document.getElementById("authPasswordConfirm");
+  const authError = document.getElementById("authError");
+  const authSubmitBtn = document.getElementById("authSubmitBtn");
+
+  // Setup DOM
+  const setupAccountEmail = document.getElementById("setupAccountEmail");
+  const setupSignOutBtn = document.getElementById("setupSignOutBtn");
+  const alreadySubmittedPanel = document.getElementById("alreadySubmittedPanel");
+  const setupFormBody = document.getElementById("setupFormBody");
   const ageOptions = document.querySelectorAll(".age-option");
   const voluntaryConsent = document.getElementById("voluntaryConsent");
   const guardianConsentBox = document.getElementById("guardianConsentBox");
@@ -207,6 +223,7 @@
   const crisisBanner = document.getElementById("crisisBanner");
   const resultTierBadge = document.getElementById("resultTierBadge");
   const resultAgeBadge = document.getElementById("resultAgeBadge");
+  const saveStatusBanner = document.getElementById("saveStatusBanner");
   const resultTitle = document.getElementById("resultTitle");
   const resultDescription = document.getElementById("resultDescription");
   const resultMeterFill = document.getElementById("resultMeterFill");
@@ -216,27 +233,26 @@
   const resultHelplines = document.getElementById("resultHelplines");
   const exportCsvBtn = document.getElementById("exportCsvBtn");
 
+  // Stats DOM
+  const statsLoadingBox = document.getElementById("statsLoadingBox");
+  const statsMessageBox = document.getElementById("statsMessageBox");
+  const statsMessageTitle = document.getElementById("statsMessageTitle");
+  const statsMessageBody = document.getElementById("statsMessageBody");
+  const statsContent = document.getElementById("statsContent");
+  const kpiTotalResponses = document.getElementById("kpiTotalResponses");
+  const kpiOverallAvg = document.getElementById("kpiOverallAvg");
+  const kpiOverallLabel = document.getElementById("kpiOverallLabel");
+  const kpiTopAgeGroup = document.getElementById("kpiTopAgeGroup");
+  const kpiTopAgeSub = document.getElementById("kpiTopAgeSub");
+  const statsDomainBars = document.getElementById("statsDomainBars");
+  const statsAgeBars = document.getElementById("statsAgeBars");
+  const statsStatusBars = document.getElementById("statsStatusBars");
+
   // Modal & Resources DOM
   const helplineModal = document.getElementById("helplineModal");
   const modalHelplineList = document.getElementById("modalHelplineList");
   const resourceDirectoryGrid = document.getElementById("resourceDirectoryGrid");
   const filterTabs = document.querySelectorAll(".filter-tab");
-
-  // Populate static research notes & scale legend
-  function populateStaticContent() {
-    const notesHtml = SURVEY.RESEARCH_NOTES.map((note) => `<li>${escapeHtml(note)}</li>`).join("");
-    document.getElementById("setupResearchNotes").innerHTML = notesHtml;
-    document.getElementById("resultResearchNotes").innerHTML = notesHtml;
-
-    scaleLegendPrompt.textContent = SURVEY.SCALE_INSTRUCTIONS;
-    scaleLegendItems.innerHTML = SURVEY.SCALE_OPTIONS.map(
-      (opt) => `<span class="scale-chip"><strong>${opt.value}</strong>${escapeHtml(opt.label)}</span>`
-    ).join("");
-
-    modalHelplineList.innerHTML = HELPLINES.map(renderHelplineRow).join("");
-    resultHelplines.innerHTML = HELPLINES.map(renderHelplineRow).join("");
-    renderResourceDirectory("all");
-  }
 
   function escapeHtml(str) {
     return String(str)
@@ -259,30 +275,218 @@
     `;
   }
 
+  function populateStaticContent() {
+    const notesHtml = SURVEY.RESEARCH_NOTES.map((note) => `<li>${escapeHtml(note)}</li>`).join("");
+    document.getElementById("setupResearchNotes").innerHTML = notesHtml;
+    document.getElementById("resultResearchNotes").innerHTML = notesHtml;
+
+    scaleLegendPrompt.textContent = SURVEY.SCALE_INSTRUCTIONS;
+    scaleLegendItems.innerHTML = SURVEY.SCALE_OPTIONS.map(
+      (opt) => `<span class="scale-chip"><strong>${opt.value}</strong>${escapeHtml(opt.label)}</span>`
+    ).join("");
+
+    modalHelplineList.innerHTML = HELPLINES.map(renderHelplineRow).join("");
+    resultHelplines.innerHTML = HELPLINES.map(renderHelplineRow).join("");
+    renderResourceDirectory("all");
+  }
+
+  // ==================== AUTH & SESSION SYNC ====================
+  function updateAuthUI() {
+    if (state.user) {
+      headerAuthBtn.textContent = "Sign Out";
+      headerAuthBtn.title = `Signed in as ${state.user.email}`;
+      setupAccountEmail.textContent = state.user.email;
+
+      const alreadyDone = Boolean(state.user.has_submitted);
+      alreadySubmittedPanel.classList.toggle("hidden", !alreadyDone);
+      setupFormBody.classList.toggle("hidden", alreadyDone);
+    } else {
+      headerAuthBtn.textContent = "Sign In";
+      headerAuthBtn.title = "Sign in with your email";
+      setupAccountEmail.textContent = "—";
+      alreadySubmittedPanel.classList.add("hidden");
+      setupFormBody.classList.remove("hidden");
+    }
+  }
+
+  async function refreshSession() {
+    if (IS_FILE_PROTOCOL) {
+      state.user = null;
+      updateAuthUI();
+      return;
+    }
+    try {
+      const res = await fetch("/api/me", { credentials: "same-origin" });
+      if (!res.ok) return;
+      const data = await res.json();
+      state.user = data.authenticated ? data.user : null;
+      updateAuthUI();
+    } catch {
+      // Ignore network error during initial load
+    }
+  }
+
+  function setAuthMode(mode) {
+    state.authMode = mode;
+    const isReg = mode === "register";
+    tabSignIn.classList.toggle("active", !isReg);
+    tabRegister.classList.toggle("active", isReg);
+    authHeading.textContent = isReg ? "Create your student account" : "Sign in with your email";
+    authSubmitBtn.textContent = isReg ? "Create account and continue" : "Sign in and continue";
+    authConfirmWrap.classList.toggle("hidden", !isReg);
+    authPassword.setAttribute("autocomplete", isReg ? "new-password" : "current-password");
+    authError.classList.add("hidden");
+  }
+
+  tabSignIn.addEventListener("click", () => setAuthMode("login"));
+  tabRegister.addEventListener("click", () => setAuthMode("register"));
+
+  function showAuthError(msg) {
+    authError.textContent = msg;
+    authError.classList.remove("hidden");
+  }
+
+  authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    authError.classList.add("hidden");
+
+    if (IS_FILE_PROTOCOL) {
+      showAuthError(
+        "Email sign-in requires the live Cloudflare Pages backend. Push this folder to GitHub so Cloudflare Pages deploys the /api routes."
+      );
+      return;
+    }
+
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    if (!email || !password) {
+      showAuthError("Please enter both your email address and password.");
+      return;
+    }
+
+    if (state.authMode === "register") {
+      if (password.length < 6) {
+        showAuthError("Please choose a password with at least 6 characters.");
+        return;
+      }
+      if (password !== authPasswordConfirm.value) {
+        showAuthError("Passwords do not match. Please re-enter them.");
+        return;
+      }
+    }
+
+    authSubmitBtn.disabled = true;
+    const originalLabel = authSubmitBtn.textContent;
+    authSubmitBtn.textContent = state.authMode === "register" ? "Creating account..." : "Signing in...";
+
+    try {
+      const endpoint = state.authMode === "register" ? "/api/register" : "/api/login";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        showAuthError(data.message || "Authentication failed. Please check your details and try again.");
+        return;
+      }
+
+      state.user = data.user;
+      authPassword.value = "";
+      authPasswordConfirm.value = "";
+      updateAuthUI();
+      showView("setup");
+    } catch {
+      showAuthError("Could not reach the server. Confirm your site is deployed on Cloudflare Pages with D1 bound.");
+    } finally {
+      authSubmitBtn.disabled = false;
+      authSubmitBtn.textContent = originalLabel;
+    }
+  });
+
+  async function handleSignOut() {
+    if (!IS_FILE_PROTOCOL) {
+      try {
+        await fetch("/api/logout", { method: "POST", credentials: "same-origin" });
+      } catch {
+        // Ignore network failure on logout
+      }
+    }
+    state.user = null;
+    resetAllAnswers();
+    updateAuthUI();
+    showView("home");
+  }
+
+  headerAuthBtn.addEventListener("click", () => {
+    if (state.user) {
+      handleSignOut();
+    } else {
+      setAuthMode("login");
+      showView("auth");
+    }
+  });
+
+  setupSignOutBtn.addEventListener("click", handleSignOut);
+
+  function goToSurveyEntry() {
+    if (!state.user) {
+      setAuthMode("login");
+      showView("auth");
+      return;
+    }
+    updateAuthUI();
+    showView("setup");
+  }
+
   // ==================== VIEW NAVIGATION ====================
   function showView(viewName) {
+    if (viewName === "setup" && !state.user) {
+      viewName = "auth";
+    }
+
     Object.keys(views).forEach((key) => {
       views[key].classList.toggle("active", key === viewName);
     });
 
     navLinks.forEach((btn) => {
       const target = btn.getAttribute("data-view");
-      const isSurveyActive = (viewName === "setup" || viewName === "quiz" || viewName === "results") && target === "setup";
-      btn.classList.toggle("active", target === viewName || isSurveyActive);
+      const isSurveyFlow =
+        (viewName === "auth" || viewName === "setup" || viewName === "quiz" || viewName === "results") &&
+        target === "setup";
+      btn.classList.toggle("active", target === viewName || isSurveyFlow);
     });
+
+    if (viewName === "stats") {
+      loadCommunityStats();
+    }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   navLinks.forEach((btn) => {
     btn.addEventListener("click", () => {
-      showView(btn.getAttribute("data-view"));
+      const target = btn.getAttribute("data-view");
+      if (target === "setup") {
+        goToSurveyEntry();
+      } else {
+        showView(target);
+      }
     });
   });
 
   document.querySelectorAll("[data-goto]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      showView(btn.getAttribute("data-goto"));
+      const target = btn.getAttribute("data-goto");
+      if (target === "setup") {
+        goToSurveyEntry();
+      } else {
+        showView(target);
+      }
     });
   });
 
@@ -291,9 +495,9 @@
     showView("home");
   });
 
-  document.getElementById("startSurveyHero").addEventListener("click", () => {
-    showView("setup");
-  });
+  document.getElementById("startSurveyHero").addEventListener("click", goToSurveyEntry);
+  headerSurveyBtn.addEventListener("click", goToSurveyEntry);
+  document.getElementById("statsTakeSurveyBtn").addEventListener("click", goToSurveyEntry);
 
   // ==================== HELPLINE MODAL ====================
   function openModal() {
@@ -337,12 +541,20 @@
   });
 
   beginQuestionsBtn.addEventListener("click", () => {
+    if (!state.user) {
+      showView("auth");
+      return;
+    }
+    if (state.user.has_submitted) {
+      updateAuthUI();
+      return;
+    }
     if (!state.ageGroup) {
       showSetupError("Please select your age group before continuing.");
       return;
     }
     if (!voluntaryConsent.checked) {
-      showSetupError("Please confirm that you understand this is a voluntary, anonymous awareness survey.");
+      showSetupError("Please confirm that you understand this is a voluntary, anonymous research survey.");
       return;
     }
     const cfg = SURVEY.AGE_GROUPS[state.ageGroup];
@@ -397,7 +609,7 @@
 
     prevStepBtn.textContent = state.currentStepIndex === 0 ? "Back to Setup" : "Previous section";
     nextStepBtn.textContent =
-      state.currentStepIndex === totalSteps - 1 ? "View my reflection summary" : "Next section";
+      state.currentStepIndex === totalSteps - 1 ? "Submit & view reflection" : "Next section";
   }
 
   function renderSectionAQuestions(questions) {
@@ -472,7 +684,6 @@
       })
       .join("");
 
-    // Bind text/number inputs
     surveyQuestionsContainer.querySelectorAll(".text-input").forEach((input) => {
       input.addEventListener("input", () => {
         const qid = input.getAttribute("data-qid");
@@ -484,14 +695,12 @@
       });
     });
 
-    // Bind choice pills
     surveyQuestionsContainer.querySelectorAll(".choice-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         const qid = btn.getAttribute("data-qid");
         const val = btn.getAttribute("data-value");
         const qDef = questions.find((item) => item.id === qid);
 
-        // Allow toggling off if optional (Q2 Gender)
         if (qDef && !qDef.required && state.sectionA[qid] === val) {
           state.sectionA[qid] = "";
         } else {
@@ -618,6 +827,44 @@
     return true;
   }
 
+  async function submitSurveyToBackend() {
+    const payload = {
+      age_group: state.ageGroup || "",
+      q1_age: state.sectionA.q1 || "",
+      q2_gender: state.sectionA.q2 || "Skipped",
+      q3_class_or_year: state.sectionA.q3 || "",
+      q4_living_with: state.sectionA.q4 || "",
+      q5_student_status: state.sectionA.q5 || "",
+      ...state.sectionB
+    };
+
+    try {
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data.ok) {
+        if (state.user) state.user.has_submitted = true;
+        updateAuthUI();
+        return { status: "saved", message: "Your anonymous response has been saved to the community statistics." };
+      }
+
+      if (res.status === 409 && data.duplicate) {
+        if (state.user) state.user.has_submitted = true;
+        updateAuthUI();
+        return { status: "warn", message: data.message || "A response was already recorded for your email." };
+      }
+
+      return { status: "warn", message: data.message || "Could not save response to the server." };
+    } catch {
+      return { status: "warn", message: "Offline or local preview — your personal reflection is shown below." };
+    }
+  }
+
   prevStepBtn.addEventListener("click", () => {
     if (state.currentStepIndex === 0) {
       showView("setup");
@@ -628,17 +875,28 @@
     }
   });
 
-  nextStepBtn.addEventListener("click", () => {
+  nextStepBtn.addEventListener("click", async () => {
+    if (state.isSubmitting) return;
     if (!validateCurrentStep()) return;
 
     if (state.currentStepIndex < SURVEY_STEPS.length - 1) {
       state.currentStepIndex += 1;
       renderSurveyStep();
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      renderResults();
-      showView("results");
+      return;
     }
+
+    state.isSubmitting = true;
+    nextStepBtn.disabled = true;
+    nextStepBtn.textContent = "Saving response...";
+
+    const saveOutcome = await submitSurveyToBackend();
+
+    state.isSubmitting = false;
+    nextStepBtn.disabled = false;
+
+    renderResults(saveOutcome);
+    showView("results");
   });
 
   function resetAllAnswers() {
@@ -660,7 +918,7 @@
 
   document.getElementById("retakeQuizBtn").addEventListener("click", () => {
     resetAllAnswers();
-    showView("setup");
+    showView("home");
   });
 
   // ==================== NON-DIAGNOSTIC 5-DOMAIN RESULTS ====================
@@ -671,39 +929,37 @@
     return "Often to almost always";
   }
 
-  function renderResults() {
+  function renderResults(saveOutcome) {
+    if (saveOutcome && saveOutcome.message) {
+      saveStatusBanner.textContent = saveOutcome.message;
+      saveStatusBanner.className = `save-status-banner ${saveOutcome.status === "saved" ? "saved" : "warn"}`;
+    } else {
+      saveStatusBanner.classList.add("hidden");
+    }
+
     const domainStats = SURVEY.SECTION_B_GROUPS.map((group) => {
       const scores = group.questions.map((q) => Number(state.sectionB[q.id] || 0));
       const sum = scores.reduce((a, b) => a + b, 0);
       const max = group.questions.length * 4;
       const avg = sum / group.questions.length;
       const pct = Math.round((sum / max) * 100);
-      return {
-        id: group.id,
-        title: group.title,
-        avg,
-        pct,
-        sum,
-        max
-      };
+      return { id: group.id, title: group.title, avg, pct, sum, max };
     });
 
     const totalSum = domainStats.reduce((a, d) => a + d.sum, 0);
-    const totalMax = domainStats.reduce((a, d) => a + d.max, 0); // 20 * 4 = 80
+    const totalMax = domainStats.reduce((a, d) => a + d.max, 0);
     const overallAvg = totalSum / 20;
     const overallPct = Math.round((totalSum / totalMax) * 100);
 
-    // Check Q25 (hopefulness item) for supportive banner trigger
     const q25Score = Number(state.sectionB.q25 || 0);
     const showSupportBanner = q25Score >= 3 || overallAvg >= 2.5;
     crisisBanner.classList.toggle("hidden", !showSupportBanner);
 
-    // Non-diagnostic descriptive reflection bands (no clinical cutoffs or diagnosis)
     let bandClass = "tier-low";
     let badgeText = "Low reported strain";
     let titleText = "Your last two weeks look mostly steady";
     let summaryText =
-      "Across the 20 well-being questions, difficult feelings showed up rarely or never for most items. Keep protecting the sleep, friendships, and routines that support you, and feel free to retake this survey whenever you want.";
+      "Across the 20 well-being questions, difficult feelings showed up rarely or never for most items. Keep protecting the sleep, friendships, and routines that support you.";
 
     if (overallAvg >= 1.0 && overallAvg < 2.0) {
       bandClass = "tier-mild";
@@ -737,7 +993,6 @@
     resultMeterFill.style.width = `${Math.max(4, overallPct)}%`;
     resultMeterCaption.textContent = `Average frequency across 20 items: ${overallAvg.toFixed(1)} out of 4.0 (${describeAverage(overallAvg)}).`;
 
-    // Render 5 domain breakdown bars
     domainBreakdownList.innerHTML = domainStats
       .map(
         (d) => `
@@ -754,20 +1009,15 @@
       )
       .join("");
 
-    // Pick top 2 highest-average domains + age-group tip + everyday support tip
     const topDomains = [...domainStats].sort((a, b) => b.avg - a.avg).slice(0, 2);
     const recommendations = [];
 
     if (state.ageGroup && AGE_TIPS[state.ageGroup]) {
       recommendations.push(AGE_TIPS[state.ageGroup]);
     }
-
     topDomains.forEach((dom) => {
-      if (DOMAIN_TIPS[dom.id]) {
-        recommendations.push(DOMAIN_TIPS[dom.id]);
-      }
+      if (DOMAIN_TIPS[dom.id]) recommendations.push(DOMAIN_TIPS[dom.id]);
     });
-
     recommendations.push({
       title: "Take a one-minute breathing reset",
       text: "If answering these questions brought up strong feelings, try the 4–4–4 paced breathing tool in our Resources section or reach out to someone you trust today."
@@ -785,7 +1035,133 @@
       .join("");
   }
 
-  // ==================== ANONYMOUS CSV EXPORT (FOR PILOT TESTING) ====================
+  // ==================== LIVE COMMUNITY STATISTICS VIEW ====================
+  async function loadCommunityStats() {
+    statsLoadingBox.classList.remove("hidden");
+    statsMessageBox.classList.add("hidden");
+    statsContent.classList.add("hidden");
+
+    if (IS_FILE_PROTOCOL) {
+      statsLoadingBox.classList.add("hidden");
+      statsMessageTitle.textContent = "Live statistics activate on Cloudflare Pages";
+      statsMessageBody.textContent =
+        "You are previewing index.html locally from your computer. Once deployed to Cloudflare Pages with D1 bound as DB, this page will display live aggregated statistics automatically.";
+      statsMessageBox.classList.remove("hidden");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/stats", { credentials: "same-origin" });
+      const data = await res.json().catch(() => ({}));
+      statsLoadingBox.classList.add("hidden");
+
+      if (!res.ok || !data.ok) {
+        statsMessageTitle.textContent = "Statistics not connected yet";
+        statsMessageBody.textContent =
+          data.message || "Bind your Cloudflare D1 database as DB and run schema.sql to enable live statistics.";
+        statsMessageBox.classList.remove("hidden");
+        return;
+      }
+
+      if (!data.ready) {
+        const remaining = Math.max(0, (data.min_required || 5) - (data.total || 0));
+        statsMessageTitle.textContent = `${data.total || 0} anonymous response(s) recorded so far`;
+        statsMessageBody.textContent =
+          `To protect student privacy, group charts unlock once at least ${data.min_required} responses are collected (${remaining} more needed).`;
+        statsMessageBox.classList.remove("hidden");
+        return;
+      }
+
+      renderCommunityStats(data);
+      statsContent.classList.remove("hidden");
+    } catch {
+      statsLoadingBox.classList.add("hidden");
+      statsMessageTitle.textContent = "Could not load statistics right now";
+      statsMessageBody.textContent = "Please try refreshing in a moment.";
+      statsMessageBox.classList.remove("hidden");
+    }
+  }
+
+  function renderCommunityStats(data) {
+    const total = Number(data.total || 0);
+    const overallAvg = Number(data.avg_overall || 0);
+
+    kpiTotalResponses.textContent = String(total);
+    kpiOverallAvg.textContent = `${overallAvg.toFixed(1)} / 4`;
+    kpiOverallLabel.textContent = describeAverage(overallAvg);
+
+    const ageEntries = Object.entries(data.age_groups || {});
+    ageEntries.sort((a, b) => b[1] - a[1]);
+    if (ageEntries.length > 0 && ageEntries[0][1] > 0) {
+      const [topKey, topCount] = ageEntries[0];
+      const pct = Math.round((topCount / total) * 100);
+      kpiTopAgeGroup.textContent = `Ages ${topKey}`;
+      kpiTopAgeSub.textContent = `${topCount} responses (${pct}%)`;
+    } else {
+      kpiTopAgeGroup.textContent = "—";
+      kpiTopAgeSub.textContent = "No responses yet";
+    }
+
+    statsDomainBars.innerHTML = (data.domains || [])
+      .map((d) => {
+        const avg = Number(d.avg || 0);
+        const pct = Math.round((avg / 4) * 100);
+        return `
+          <div class="stat-bar-item">
+            <div class="stat-bar-head">
+              <span class="stat-bar-name">${escapeHtml(d.title)}</span>
+              <span class="muted small-text">${avg.toFixed(2)} / 4 · ${escapeHtml(describeAverage(avg))}</span>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill" style="width: ${Math.max(4, pct)}%"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const orderedAges = ["12-14", "15-17", "18-22"];
+    statsAgeBars.innerHTML = orderedAges
+      .map((key) => {
+        const count = Number((data.age_groups && data.age_groups[key]) || 0);
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="stat-bar-item">
+            <div class="stat-bar-head">
+              <span class="stat-bar-name">Ages ${key}</span>
+              <span class="muted small-text">${count} (${pct}%)</span>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill" style="width: ${count > 0 ? Math.max(4, pct) : 0}%"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const orderedStatuses = ["School student", "College student", "Working", "Other"];
+    statsStatusBars.innerHTML = orderedStatuses
+      .map((key) => {
+        const count = Number((data.student_status && data.student_status[key]) || 0);
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="stat-bar-item">
+            <div class="stat-bar-head">
+              <span class="stat-bar-name">${escapeHtml(key)}</span>
+              <span class="muted small-text">${count} (${pct}%)</span>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill" style="width: ${count > 0 ? Math.max(4, pct) : 0}%"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  document.getElementById("refreshStatsBtn").addEventListener("click", loadCommunityStats);
+
+  // ==================== ANONYMOUS CSV EXPORT (SINGLE RESPONSE) ====================
   function csvEscape(val) {
     const str = String(val === undefined || val === null ? "" : val);
     return `"${str.replace(/"/g, '""')}"`;
@@ -831,7 +1207,7 @@
     URL.revokeObjectURL(url);
   });
 
-  // ==================== RESOURCE DIRECTORY & FILTERING ====================
+  // ==================== RESOURCE DIRECTORY ====================
   function renderResourceDirectory(filter) {
     const list =
       filter === "all"
@@ -1012,5 +1388,7 @@
 
   // Initialize
   populateStaticContent();
+  updateAuthUI();
+  refreshSession();
   startAutoSlide();
 })();

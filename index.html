@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;1,6..12,400&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <header class="site-header">
@@ -18,12 +18,14 @@
       <nav class="nav-links" aria-label="Main navigation">
         <button class="nav-link active" data-view="home" type="button">Home</button>
         <button class="nav-link" data-view="setup" type="button">Survey</button>
+        <button class="nav-link" data-view="stats" type="button">Statistics</button>
         <button class="nav-link" data-view="resources" type="button">Resources</button>
         <button class="nav-link" data-view="learn" type="button">Early Signs</button>
       </nav>
 
       <div class="header-actions">
-        <button class="btn-header-primary" data-goto="setup" type="button">Start Survey</button>
+        <button class="btn-outline-sm" id="headerAuthBtn" type="button">Sign In</button>
+        <button class="btn-header-primary" id="headerSurveyBtn" type="button">Start Survey</button>
         <button class="btn-outline-sm" id="openHelplineModal" type="button">Helplines</button>
       </div>
     </div>
@@ -49,14 +51,15 @@
           </div>
           <div class="slide-rect">
             <img
-              src="https://images.pexels.com/photos/20644591/pexels-photo-20644591.jpeg?auto=compress&cs=tinysrgb&w=1920"
+              src="https://images.pexels.com/photos/20644591/pexels-photo-20644591/free-photo-of-group-of-schoolgirls-and-schoolboys.jpeg?auto=compress&cs=tinysrgb&w=1920"
               alt="Smiling Indian schoolgirls and schoolboys in uniforms and backpacks outdoors"
             />
           </div>
           <div class="slide-rect">
             <img
-              src="https://images.pexels.com/photos/12807369/pexels-photo-12807369.jpeg?auto=compress&cs=tinysrgb&w=1920"
+              src="https://images.pexels.com/photos/12807369/pexels-photo-12807369.png?auto=compress&cs=tinysrgb&w=1920&fm=jpg"
               alt="Smiling group of Indian college boys and girls standing warmly together outdoors in sunlight"
+              style="object-position: center 45%;"
             />
           </div>
         </div>
@@ -98,7 +101,7 @@
 
               <ul class="hero-meta-strip" aria-label="Key facts">
                 <li>25 Easy English questions</li>
-                <li>Completely anonymous · 4 to 6 minutes</li>
+                <li>Email-verified (1 response per person) · 4 to 6 minutes</li>
                 <li>Early research draft, not a medical diagnosis</li>
               </ul>
             </div>
@@ -122,7 +125,7 @@
             <article class="side-row">
               <div class="side-media">
                 <img
-                  src="https://images.pexels.com/photos/39006532/pexels-photo-39006532.jpeg?auto=compress&cs=tinysrgb&w=1400"
+                  src="https://images.pexels.com/photos/39006532/pexels-photo-39006532/free-photo-of-group-of-indian-students-on-campus-bench-in-santiniketan.jpeg?auto=compress&cs=tinysrgb&w=1400"
                   alt="Co-ed group of Indian college students talking and relaxing together on a campus bench"
                   loading="lazy"
                 />
@@ -192,8 +195,8 @@
           <div class="steps-grid">
             <div class="step-card">
               <span class="step-index">01</span>
-              <h3>Basic info &amp; consent</h3>
-              <p>Choose your age group (12–14, 15–17, or 18–22), confirm voluntary consent (plus parent/guardian permission if under 18), and answer 5 short anonymous background items.</p>
+              <h3>Email sign-in &amp; consent</h3>
+              <p>Sign in with your email so each student submits once, choose your age group (12–14, 15–17, or 18–22), and confirm voluntary consent (plus guardian permission if under 18).</p>
             </div>
             <div class="step-card">
               <span class="step-index">02</span>
@@ -227,12 +230,105 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW: EMAIL LOGIN / CREATE ACCOUNT ==================== -->
+    <section class="view" id="view-auth" aria-labelledby="authHeading">
+      <div class="container page-pad">
+        <div class="content-sheet content-sheet-auth">
+          <button class="back-link" data-goto="home" type="button">Back to home</button>
+
+          <div class="page-intro">
+            <p class="kicker">Student Account · One Response Per Person</p>
+            <h1 id="authHeading">Sign in with your email</h1>
+            <p class="muted">
+              To keep our student well-being statistics accurate, each email address can submit the survey once.
+              Your survey answers are stored separately from your email address and are never shown publicly with your identity.
+            </p>
+          </div>
+
+          <div class="auth-tabs" role="tablist" aria-label="Account mode">
+            <button type="button" class="auth-tab active" id="tabSignIn" data-mode="login">Sign In</button>
+            <button type="button" class="auth-tab" id="tabRegister" data-mode="register">Create Account</button>
+          </div>
+
+          <form id="authForm" class="auth-form" novalidate>
+            <div class="field-group">
+              <label for="authEmail" class="field-label">Email address</label>
+              <input
+                type="email"
+                id="authEmail"
+                class="text-input text-input-full"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="authPassword" class="field-label">Password</label>
+              <input
+                type="password"
+                id="authPassword"
+                class="text-input text-input-full"
+                placeholder="At least 6 characters"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+
+            <div class="field-group hidden" id="authConfirmWrap">
+              <label for="authPasswordConfirm" class="field-label">Confirm password</label>
+              <input
+                type="password"
+                id="authPasswordConfirm"
+                class="text-input text-input-full"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+              />
+            </div>
+
+            <div class="form-error hidden" id="authError" role="alert"></div>
+
+            <div class="auth-actions">
+              <button type="submit" class="btn btn-primary" id="authSubmitBtn">Sign in and continue</button>
+            </div>
+          </form>
+
+          <div class="auth-privacy-note">
+            <strong>Privacy note:</strong> We do not ask for your name or phone number. Your email is used strictly to verify one submission per person, and only combined anonymous statistics appear on the Statistics page.
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 2: SETUP & CONSENT ==================== -->
     <section class="view" id="view-setup" aria-labelledby="setupHeading">
       <div class="container page-pad">
         <div class="content-sheet">
           <button class="back-link" data-goto="home" type="button">Back to home</button>
 
+          <div class="account-strip" id="setupAccountStrip">
+            <div>
+              <span class="account-strip-label">Signed in as</span>
+              <strong id="setupAccountEmail">—</strong>
+            </div>
+            <button type="button" class="btn-link-muted" id="setupSignOutBtn">Sign out</button>
+          </div>
+
+          <!-- Shown if this email already submitted a response -->
+          <div class="already-done-panel hidden" id="alreadySubmittedPanel">
+            <span class="research-pill">Response recorded</span>
+            <h2>Thank you — your survey response has already been submitted</h2>
+            <p class="muted">
+              To keep our research statistics reliable, each email account can submit the survey once.
+              You can explore the live anonymous community statistics, try the paced breathing tool, or view free helplines anytime.
+            </p>
+            <div class="action-row mt-16">
+              <button class="btn btn-primary" data-goto="stats" type="button">View community statistics</button>
+              <button class="btn btn-secondary" data-goto="resources" type="button">Open breathing tool &amp; helplines</button>
+            </div>
+          </div>
+
+          <div id="setupFormBody">
           <div class="page-intro">
             <p class="kicker">Preliminary Student Well-Being Questionnaire · 25 Questions</p>
             <h1 id="setupHeading">Before you begin the survey</h1>
@@ -281,7 +377,7 @@
           <div class="consent-panel">
             <h3>Privacy, choice, and consent</h3>
             <p class="muted small-text">
-              Taking part is completely your choice. Your answers stay private on your device and you can stop or clear your responses at any time.
+              Taking part is completely your choice. Your email is used only to ensure one response per person and is stored separately from your answers. Anonymous answers are saved in our research database and combined into public group statistics.
             </p>
 
             <label class="checkbox-row">
@@ -313,6 +409,7 @@
           <div class="step-footer">
             <button class="btn btn-primary" id="beginQuestionsBtn" type="button">Continue to Section A</button>
           </div>
+          </div><!-- /#setupFormBody -->
         </div>
       </div>
     </section>
@@ -398,6 +495,7 @@
               <span class="tier-label" id="resultTierBadge">Reflection summary</span>
               <span class="muted small-text" id="resultAgeBadge">Ages 15–17</span>
             </div>
+            <div class="save-status-banner hidden" id="saveStatusBanner"></div>
             <h1 id="resultTitle">Your well-being reflection</h1>
             <p class="result-summary" id="resultDescription"></p>
 
@@ -467,9 +565,79 @@
           </details>
 
           <div class="result-footer">
-            <button class="btn btn-primary" data-goto="resources" type="button">Open breathing tool and guides</button>
-            <button class="btn btn-secondary" id="retakeQuizBtn" type="button">Clear answers and retake survey</button>
+            <button class="btn btn-primary" data-goto="stats" type="button">View live community statistics</button>
+            <button class="btn btn-secondary" data-goto="resources" type="button">Open breathing tool and guides</button>
+            <button class="btn btn-secondary" id="retakeQuizBtn" type="button">Return to home</button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: LIVE COMMUNITY STATISTICS ==================== -->
+    <section class="view" id="view-stats" aria-labelledby="statsHeading">
+      <div class="container page-pad">
+        <div class="stats-head-row">
+          <div class="page-intro wide-intro">
+            <p class="kicker">Live Anonymous Research Insights</p>
+            <h1 id="statsHeading">Student Well-Being Statistics</h1>
+            <p class="muted">
+              Combined, anonymous trends from all completed surveys across ages 12 to 22. No individual answers or email addresses are ever shown.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="refreshStatsBtn">Refresh data</button>
+        </div>
+
+        <div class="stats-state-box" id="statsLoadingBox">
+          <p class="muted">Loading latest community statistics...</p>
+        </div>
+
+        <div class="stats-state-box hidden" id="statsMessageBox">
+          <h2 id="statsMessageTitle">Collecting early responses</h2>
+          <p class="muted" id="statsMessageBody"></p>
+          <div class="mt-16">
+            <button type="button" class="btn btn-primary" id="statsTakeSurveyBtn">Participate in the survey</button>
+          </div>
+        </div>
+
+        <div id="statsContent" class="hidden">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Verified Responses</span>
+              <strong class="kpi-value" id="kpiTotalResponses">0</strong>
+              <span class="kpi-sub">One response per email account</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Overall Average Score</span>
+              <strong class="kpi-value" id="kpiOverallAvg">0.0 / 4</strong>
+              <span class="kpi-sub" id="kpiOverallLabel">Across 20 well-being items</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Largest Age Group</span>
+              <strong class="kpi-value" id="kpiTopAgeGroup">—</strong>
+              <span class="kpi-sub" id="kpiTopAgeSub">Based on submitted surveys</span>
+            </div>
+          </div>
+
+          <div class="stats-grid-two">
+            <div class="stats-panel">
+              <h2>Average frequency by well-being area</h2>
+              <p class="muted small-text">Scale: 0 = Never, 1 = Rarely, 2 = Sometimes, 3 = Often, 4 = Almost always</p>
+              <div class="stats-bars-stack" id="statsDomainBars"></div>
+            </div>
+
+            <div class="stats-panel">
+              <h2>Responses by age group</h2>
+              <p class="muted small-text">Participation split across the three target student age brackets:</p>
+              <div class="stats-bars-stack" id="statsAgeBars"></div>
+
+              <h3 class="mt-28">Student background</h3>
+              <div class="stats-bars-stack mt-12" id="statsStatusBars"></div>
+            </div>
+          </div>
+
+          <p class="notice-inline mt-28">
+            <strong>Research disclaimer:</strong> These statistics summarize an early student well-being questionnaire and do not represent clinical diagnoses of depression.
+          </p>
         </div>
       </div>
     </section>
@@ -594,13 +762,14 @@
       </div>
       <div class="footer-links">
         <button class="btn-link-muted" data-goto="setup" type="button">Survey</button>
+        <button class="btn-link-muted" data-goto="stats" type="button">Statistics</button>
         <button class="btn-link-muted" data-goto="resources" type="button">Resources</button>
         <button class="btn-link-muted" id="footerHelplineBtn" type="button">Helplines</button>
       </div>
     </div>
   </footer>
 
-  <script src="questions.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="questions.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
