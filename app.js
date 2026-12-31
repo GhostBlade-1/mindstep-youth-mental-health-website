@@ -1,89 +1,175 @@
-/**
- * MindStep — Client-side application logic
- * Anonymous, private, no external tracking.
- */
+/* ============================================================================
+   MindStep — Application Logic
+   Powers navigation, consent flow, 6-step grouped 25-question survey,
+   non-diagnostic 5-domain reflection summary, CSV pilot export, breathing tool,
+   helpline modal, and full-screen rectangle hero slider.
+   ============================================================================ */
 
 (function () {
+  "use strict";
+
+  const SURVEY = window.MINDSTEP_SURVEY;
+
+  // Verified India & Pune Free Mental Health Helplines
   const HELPLINES = [
     {
-      name: "Tele-MANAS (Government of India)",
-      number: "14416",
-      displayNumber: "14416 / 1-800-891-4416",
-      hours: "24/7, toll-free",
-      languages: "English, Hindi, Marathi, and 20+ regional languages",
-      description: "Free, confidential counselling from trained mental health professionals across India."
+      name: "Tele-MANAS (Govt. of India)",
+      phoneDisplay: "14416",
+      phoneHref: "tel:14416",
+      meta: "24/7 · Toll-free · English, Hindi, Marathi & 20+ languages (Alt: 1-800-891-4416)",
+      desc: "Free, confidential 24/7 national mental health helpline offering trained counsellors and guidance across India."
     },
     {
       name: "Connecting Trust (Pune)",
-      number: "+919922001122",
-      displayNumber: "+91 99220 01122",
-      hours: "12:00 PM to 8:00 PM daily",
-      languages: "English, Hindi, Marathi",
-      description: "Pune-based emotional support helpline offering private, non-judgmental listening."
+      phoneDisplay: "9922001122",
+      phoneHref: "tel:+919922001122",
+      meta: "Daily 12:00 PM – 8:00 PM · Pune · English, Hindi & Marathi (Alt: 9922004305)",
+      desc: "Pune-based emotional support helpline staffed by trained listeners offering non-judgmental, anonymous support."
     },
     {
-      name: "iCall (TISS)",
-      number: "+919152987821",
-      displayNumber: "9152987821",
-      hours: "Mon to Sat, 10:00 AM to 8:00 PM",
-      languages: "English, Hindi, Marathi",
-      description: "Free telephone and email psychosocial counselling by trained professionals."
+      name: "iCall (TISS Mumbai)",
+      phoneDisplay: "9152987821",
+      phoneHref: "tel:+919152987821",
+      meta: "Mon–Sat · Professional counselling · English, Hindi & Marathi",
+      desc: "Psychosocial helpline run by Tata Institute of Social Sciences offering free counselling for students and young adults."
     },
     {
-      name: "KIRAN National Helpline",
-      number: "18005990019",
-      displayNumber: "1800-599-0019",
-      hours: "24/7, toll-free",
-      languages: "13 Indian languages",
-      description: "National support helpline for anxiety, low mood, and early mental health guidance."
+      name: "KIRAN (National Helpline)",
+      phoneDisplay: "1800-599-0019",
+      phoneHref: "tel:18005990019",
+      meta: "24/7 · Toll-free · Multilingual national support",
+      desc: "Ministry of Social Justice and Empowerment helpline providing early support for stress, anxiety, and low mood."
     }
   ];
 
-  const EXTRA_RESOURCES = [
+  // Resource Hub Directory Items
+  const RESOURCE_ITEMS = [
+    ...HELPLINES.map((h) => ({
+      category: "helpline",
+      catLabel: "Free Helpline",
+      title: h.name,
+      desc: `${h.desc} (${h.meta})`,
+      actionLabel: `Call ${h.phoneDisplay}`,
+      actionHref: h.phoneHref
+    })),
     {
-      title: "5-4-3-2-1 grounding check",
       category: "selfcare",
-      tag: "Self-care",
-      body: "When anxious thoughts build up, quietly name 5 things you can see, 4 you can feel, 3 you can hear, 2 you can smell, and 1 you can taste."
+      catLabel: "Everyday self-care",
+      title: "Protect a steady sleep window",
+      desc: "Going to bed and waking up within the same 45-minute window—even on weekends—helps steady mood, daytime energy, and focus."
     },
     {
-      title: "Keep a steady sleep anchor",
       category: "selfcare",
-      tag: "Self-care",
-      body: "Short sleep makes low mood heavier. Try putting screens down 30 minutes before sleep and waking up at roughly the same time."
+      catLabel: "Everyday self-care",
+      title: "Break heavy tasks into 10-minute starts",
+      desc: "When motivation is low, commit to just 10 minutes on one small step rather than trying to finish an entire assignment at once."
     },
     {
-      title: "Five-minute paper unload",
       category: "selfcare",
-      tag: "Self-care",
-      body: "Write down everything on your mind on scrap paper without editing. Getting worries out of your head makes them easier to sort."
+      catLabel: "Everyday self-care",
+      title: "Step away from comparison loops",
+      desc: "If social media or exam rankings leave you feeling disappointed with yourself, take a short break and reconnect with one offline activity you enjoy."
     },
     {
-      title: "Opening up to a trusted adult",
       category: "talking",
-      tag: "Talking to others",
-      body: "If saying it face to face feels difficult, send a brief message to a parent, teacher, or counsellor: 'I have been feeling low lately and could use support.'"
+      catLabel: "Talking to others",
+      title: "Pick one safe person to tell",
+      desc: "You do not have to explain everything at once. Starting with a parent, older sibling, school counsellor, or close friend makes the load lighter."
     },
     {
-      title: "Supporting a friend who seems withdrawn",
       category: "talking",
-      tag: "Talking to others",
-      body: "Listen without rushing to give advice. If they mention feeling unsafe or hopeless, help them reach a trusted adult or Tele-MANAS at 14416."
+      catLabel: "Talking to others",
+      title: "Write it down if speaking feels hard",
+      desc: "Sending a short text message or handing over a written note is a completely valid way to tell a trusted adult how the last two weeks have felt."
     },
     {
-      title: "School and college counselling cells",
       category: "talking",
-      tag: "Talking to others",
-      body: "Most schools and colleges have a student counsellor or mentor cell. Speaking with them early is confidential and routine."
+      catLabel: "Talking to others",
+      title: "Reach out to a school or college counsellor",
+      desc: "Most schools and colleges in Pune have a student counsellor or faculty mentor who can guide you confidentially toward local support."
     }
   ];
 
-  const state = {
-    selectedAge: null,
-    currentIndex: 0,
-    answers: {}
+  // Domain-specific supportive guidance
+  const DOMAIN_TIPS = {
+    mood: {
+      title: "Caring for heavy or shifting moods",
+      text: "Notice when sadness, annoyance, or loneliness shows up most during your day. Talking openly with someone you trust—even without expecting an instant fix—helps keep heavy feelings from building up."
+    },
+    interest: {
+      title: "Rebuilding small moments of motivation",
+      text: "When things you normally enjoy feel flat, start tiny: a 10-minute walk, listening to a favorite song, or sitting with a friend without pressure to be upbeat."
+    },
+    sleep_energy: {
+      title: "Resetting sleep, energy, and focus",
+      text: "Try dimming screens 30 minutes before bed, eating regular meals, and splitting study blocks into short 20-minute sessions with real breaks."
+    },
+    self_others: {
+      title: "Softening harsh self-talk",
+      text: "Comparing yourself with others can make hard weeks feel heavier. Practice speaking to yourself the way you would reassure a close friend going through the same week."
+    },
+    daily_life: {
+      title: "Lightening an overwhelming workload",
+      text: "When everyday tasks feel like too much to handle, write down just the top one or two priorities for today and ask a parent, teacher, or mentor for help easing the load."
+    }
   };
 
+  // Age-specific supportive guidance
+  const AGE_TIPS = {
+    "12-14": {
+      title: "Loop in a parent, guardian, or trusted teacher",
+      text: "At ages 12–14, you should never have to figure out tough weeks alone. Let a parent, guardian, school counsellor, or favorite teacher know how you have been feeling."
+    },
+    "15-17": {
+      title: "Balance board or junior college pressure",
+      text: "Academic expectations can feel intense right now. Talk to a trusted adult or call Tele-MANAS (14416) if exam stress is affecting your sleep, mood, or hope for the week ahead."
+    },
+    "18-22": {
+      title: "Use campus and confidential young-adult support",
+      text: "Managing college, hostel life, or early work independence is a big transition. Reach out to your college counselling cell, iCall (9152987821), or Tele-MANAS (14416) whenever strain sticks around."
+    }
+  };
+
+  // Build ordered 6 survey steps: Step 0 = Section A, Steps 1..5 = Section B domains
+  const SURVEY_STEPS = [
+    {
+      kind: "sectionA",
+      sectionTag: "Section A · Q1–Q5",
+      pillLabel: "1. Basic Info",
+      title: SURVEY.SECTION_A.title,
+      subtitle: SURVEY.SECTION_A.subtitle,
+      questions: SURVEY.SECTION_A.questions
+    },
+    ...SURVEY.SECTION_B_GROUPS.map((group, idx) => {
+      const firstNum = group.questions[0].number;
+      const lastNum = group.questions[group.questions.length - 1].number;
+      return {
+        kind: "sectionB",
+        domainId: group.id,
+        sectionTag: `Section B · Q${firstNum}–Q${lastNum}`,
+        pillLabel: `${idx + 2}. ${group.shortTitle}`,
+        title: group.title,
+        subtitle: group.description,
+        questions: group.questions
+      };
+    })
+  ];
+
+  // Application State (kept strictly in browser memory)
+  const state = {
+    ageGroup: null,
+    currentStepIndex: 0,
+    sectionA: {
+      q1: "",
+      q2: "",
+      q3: "",
+      q4: "",
+      q5: ""
+    },
+    sectionB: {} // maps "q6".."q25" -> 0..4
+  };
+
+  // DOM References
   const views = {
     home: document.getElementById("view-home"),
     setup: document.getElementById("view-setup"),
@@ -101,20 +187,79 @@
   const setupError = document.getElementById("setupError");
   const beginQuestionsBtn = document.getElementById("beginQuestionsBtn");
 
-  const placeholderBanner = document.getElementById("placeholderBanner");
+  // Survey DOM
+  const surveySectionTag = document.getElementById("surveySectionTag");
   const quizAgeLabel = document.getElementById("quizAgeLabel");
   const quizCounter = document.getElementById("quizCounter");
   const quizProgressFill = document.getElementById("quizProgressFill");
-  const quizDomainTag = document.getElementById("quizDomainTag");
-  const quizPrefix = document.getElementById("quizPrefix");
-  const quizQuestionText = document.getElementById("quizQuestionText");
-  const quizOptions = document.getElementById("quizOptions");
-  const prevQuestionBtn = document.getElementById("prevQuestionBtn");
-  const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+  const surveyStepPills = document.getElementById("surveyStepPills");
+  const surveyStepHeading = document.getElementById("surveyStepHeading");
+  const surveyStepSubtitle = document.getElementById("surveyStepSubtitle");
+  const scaleLegend = document.getElementById("scaleLegend");
+  const scaleLegendPrompt = document.getElementById("scaleLegendPrompt");
+  const scaleLegendItems = document.getElementById("scaleLegendItems");
+  const surveyQuestionsContainer = document.getElementById("surveyQuestionsContainer");
+  const surveyStepError = document.getElementById("surveyStepError");
+  const prevStepBtn = document.getElementById("prevStepBtn");
+  const nextStepBtn = document.getElementById("nextStepBtn");
 
+  // Results DOM
+  const crisisBanner = document.getElementById("crisisBanner");
+  const resultTierBadge = document.getElementById("resultTierBadge");
+  const resultAgeBadge = document.getElementById("resultAgeBadge");
+  const resultTitle = document.getElementById("resultTitle");
+  const resultDescription = document.getElementById("resultDescription");
+  const resultMeterFill = document.getElementById("resultMeterFill");
+  const resultMeterCaption = document.getElementById("resultMeterCaption");
+  const domainBreakdownList = document.getElementById("domainBreakdownList");
+  const recommendedStepsGrid = document.getElementById("recommendedStepsGrid");
+  const resultHelplines = document.getElementById("resultHelplines");
+  const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+  // Modal & Resources DOM
   const helplineModal = document.getElementById("helplineModal");
   const modalHelplineList = document.getElementById("modalHelplineList");
+  const resourceDirectoryGrid = document.getElementById("resourceDirectoryGrid");
+  const filterTabs = document.querySelectorAll(".filter-tab");
 
+  // Populate static research notes & scale legend
+  function populateStaticContent() {
+    const notesHtml = SURVEY.RESEARCH_NOTES.map((note) => `<li>${escapeHtml(note)}</li>`).join("");
+    document.getElementById("setupResearchNotes").innerHTML = notesHtml;
+    document.getElementById("resultResearchNotes").innerHTML = notesHtml;
+
+    scaleLegendPrompt.textContent = SURVEY.SCALE_INSTRUCTIONS;
+    scaleLegendItems.innerHTML = SURVEY.SCALE_OPTIONS.map(
+      (opt) => `<span class="scale-chip"><strong>${opt.value}</strong>${escapeHtml(opt.label)}</span>`
+    ).join("");
+
+    modalHelplineList.innerHTML = HELPLINES.map(renderHelplineRow).join("");
+    resultHelplines.innerHTML = HELPLINES.map(renderHelplineRow).join("");
+    renderResourceDirectory("all");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderHelplineRow(h) {
+    return `
+      <div class="helpline-row">
+        <div>
+          <h4>${escapeHtml(h.name)}</h4>
+          <p class="helpline-meta">${escapeHtml(h.meta)}</p>
+        </div>
+        <a href="${h.phoneHref}" class="helpline-phone">Call ${escapeHtml(h.phoneDisplay)}</a>
+      </div>
+    `;
+  }
+
+  // ==================== VIEW NAVIGATION ====================
   function showView(viewName) {
     Object.keys(views).forEach((key) => {
       views[key].classList.toggle("active", key === viewName);
@@ -122,21 +267,23 @@
 
     navLinks.forEach((btn) => {
       const target = btn.getAttribute("data-view");
-      const isMatch =
-        target === viewName ||
-        (target === "setup" && (viewName === "quiz" || viewName === "results"));
-      btn.classList.toggle("active", isMatch);
+      const isSurveyActive = (viewName === "setup" || viewName === "quiz" || viewName === "results") && target === "setup";
+      btn.classList.toggle("active", target === viewName || isSurveyActive);
     });
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   navLinks.forEach((btn) => {
-    btn.addEventListener("click", () => showView(btn.getAttribute("data-view")));
+    btn.addEventListener("click", () => {
+      showView(btn.getAttribute("data-view"));
+    });
   });
 
   document.querySelectorAll("[data-goto]").forEach((btn) => {
-    btn.addEventListener("click", () => showView(btn.getAttribute("data-goto")));
+    btn.addEventListener("click", () => {
+      showView(btn.getAttribute("data-goto"));
+    });
   });
 
   document.getElementById("brandHomeBtn").addEventListener("click", (e) => {
@@ -148,7 +295,7 @@
     showView("setup");
   });
 
-  // Helpline Dialog
+  // ==================== HELPLINE MODAL ====================
   function openModal() {
     helplineModal.classList.remove("hidden");
   }
@@ -160,6 +307,7 @@
   document.getElementById("openHelplineModal").addEventListener("click", openModal);
   document.getElementById("homeHelplineBtn").addEventListener("click", openModal);
   document.getElementById("footerHelplineBtn").addEventListener("click", openModal);
+  document.getElementById("midSurveyHelplineBtn").addEventListener("click", openModal);
   document.getElementById("closeHelplineModal").addEventListener("click", closeModal);
 
   helplineModal.addEventListener("click", (e) => {
@@ -167,56 +315,45 @@
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
+    if (e.key === "Escape" && !helplineModal.classList.contains("hidden")) {
+      closeModal();
+    }
   });
 
-  function renderHelplineRow(item) {
-    return `
-      <div class="helpline-row">
-        <div>
-          <h4>${item.name}</h4>
-          <p class="helpline-meta">${item.hours} &middot; ${item.languages}</p>
-        </div>
-        <a class="helpline-phone" href="tel:${item.number}">${item.displayNumber}</a>
-      </div>
-    `;
-  }
+  // ==================== SETUP & CONSENT ====================
+  ageOptions.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ageOptions.forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      state.ageGroup = btn.getAttribute("data-age");
 
-  modalHelplineList.innerHTML = HELPLINES.map(renderHelplineRow).join("");
-
-  // Setup & Consent
-  ageOptions.forEach((option) => {
-    option.addEventListener("click", () => {
-      ageOptions.forEach((el) => el.classList.remove("selected"));
-      option.classList.add("selected");
-      state.selectedAge = option.getAttribute("data-age");
-
-      const isMinor = state.selectedAge === "12-14" || state.selectedAge === "15-17";
-      guardianConsentBox.classList.toggle("hidden", !isMinor);
-      if (!isMinor) guardianConsent.checked = false;
+      const cfg = SURVEY.AGE_GROUPS[state.ageGroup];
+      guardianConsentBox.classList.toggle("hidden", !cfg.requiresGuardian);
+      if (!cfg.requiresGuardian) {
+        guardianConsent.checked = false;
+      }
       setupError.classList.add("hidden");
     });
   });
 
   beginQuestionsBtn.addEventListener("click", () => {
-    if (!state.selectedAge) {
-      showSetupError("Please choose your age group to continue.");
+    if (!state.ageGroup) {
+      showSetupError("Please select your age group before continuing.");
       return;
     }
     if (!voluntaryConsent.checked) {
-      showSetupError("Please confirm that you understand this is an anonymous awareness survey.");
+      showSetupError("Please confirm that you understand this is a voluntary, anonymous awareness survey.");
       return;
     }
-    const isMinor = state.selectedAge === "12-14" || state.selectedAge === "15-17";
-    if (isMinor && !guardianConsent.checked) {
-      showSetupError("Please confirm parent or guardian permission before starting.");
+    const cfg = SURVEY.AGE_GROUPS[state.ageGroup];
+    if (cfg.requiresGuardian && !guardianConsent.checked) {
+      showSetupError("Because you are under 18, please confirm parent or guardian consent before starting.");
       return;
     }
 
     setupError.classList.add("hidden");
-    state.currentIndex = 0;
-    state.answers = {};
-    renderQuestion();
+    state.currentStepIndex = 0;
+    renderSurveyStep();
     showView("quiz");
   });
 
@@ -225,376 +362,551 @@
     setupError.classList.remove("hidden");
   }
 
-  // Questionnaire
-  function getActiveGroup() {
-    return window.MINDSTEP_CONFIG.ageGroups[state.selectedAge];
+  // ==================== 6-STEP GROUPED SURVEY ENGINE ====================
+  function renderStepPills() {
+    surveyStepPills.innerHTML = SURVEY_STEPS.map((step, idx) => {
+      let cls = "step-pill";
+      if (idx === state.currentStepIndex) cls += " current";
+      else if (idx < state.currentStepIndex) cls += " done";
+      return `<span class="${cls}">${escapeHtml(step.pillLabel)}</span>`;
+    }).join("");
   }
 
-  function getActiveScale() {
-    return window.MINDSTEP_CONFIG.answerScales[state.selectedAge];
-  }
+  function renderSurveyStep() {
+    const step = SURVEY_STEPS[state.currentStepIndex];
+    const totalSteps = SURVEY_STEPS.length;
+    const ageCfg = SURVEY.AGE_GROUPS[state.ageGroup];
 
-  function renderQuestion() {
-    const config = window.MINDSTEP_CONFIG;
-    const group = getActiveGroup();
-    const scale = getActiveScale();
-    const q = group.questions[state.currentIndex];
-    const total = group.questions.length;
+    surveySectionTag.textContent = step.sectionTag;
+    quizAgeLabel.textContent = ageCfg ? ageCfg.label : "";
+    quizCounter.textContent = `Step ${state.currentStepIndex + 1} of ${totalSteps}`;
+    quizProgressFill.style.width = `${Math.round(((state.currentStepIndex + 1) / totalSteps) * 100)}%`;
 
-    placeholderBanner.classList.toggle("hidden", !config.SHOW_PLACEHOLDER_NOTICE);
-    quizAgeLabel.textContent = group.label;
-    quizCounter.textContent = `${state.currentIndex + 1} of ${total}`;
-    quizProgressFill.style.width = `${Math.round(((state.currentIndex + 1) / total) * 100)}%`;
-    quizDomainTag.textContent = q.domain || "Survey";
-    quizPrefix.textContent = group.promptPrefix;
-    quizQuestionText.textContent = q.text;
+    renderStepPills();
 
-    const currentAnswer = state.answers[q.id];
-    quizOptions.innerHTML = "";
+    surveyStepHeading.textContent = step.title;
+    surveyStepSubtitle.textContent = step.subtitle;
+    scaleLegend.classList.toggle("hidden", step.kind !== "sectionB");
+    surveyStepError.classList.add("hidden");
 
-    scale.forEach((opt) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "option-row" + (currentAnswer === opt.score ? " selected" : "");
-      btn.innerHTML = `
-        <span>${opt.label}</span>
-        <span class="radio-dot" aria-hidden="true"></span>
-      `;
-      btn.addEventListener("click", () => {
-        state.answers[q.id] = opt.score;
-        renderQuestion();
-      });
-      quizOptions.appendChild(btn);
-    });
-
-    prevQuestionBtn.style.visibility = state.currentIndex === 0 ? "hidden" : "visible";
-    nextQuestionBtn.disabled = currentAnswer === undefined;
-    nextQuestionBtn.textContent =
-      state.currentIndex === total - 1 ? "See summary" : "Next";
-  }
-
-  prevQuestionBtn.addEventListener("click", () => {
-    if (state.currentIndex > 0) {
-      state.currentIndex -= 1;
-      renderQuestion();
-    }
-  });
-
-  nextQuestionBtn.addEventListener("click", () => {
-    const total = getActiveGroup().questions.length;
-    if (state.currentIndex < total - 1) {
-      state.currentIndex += 1;
-      renderQuestion();
+    if (step.kind === "sectionA") {
+      renderSectionAQuestions(step.questions);
     } else {
-      renderResults();
-      showView("results");
+      renderSectionBQuestions(step.questions);
     }
-  });
 
-  document.getElementById("exitQuizBtn").addEventListener("click", () => {
-    resetSession();
-    showView("home");
-  });
-
-  document.getElementById("retakeQuizBtn").addEventListener("click", () => {
-    resetSession();
-    showView("setup");
-  });
-
-  function resetSession() {
-    state.currentIndex = 0;
-    state.answers = {};
-    voluntaryConsent.checked = false;
-    guardianConsent.checked = false;
+    prevStepBtn.textContent = state.currentStepIndex === 0 ? "Back to Setup" : "Previous section";
+    nextStepBtn.textContent =
+      state.currentStepIndex === totalSteps - 1 ? "View my reflection summary" : "Next section";
   }
 
-  // Results & Sorting
-  function renderResults() {
-    const group = getActiveGroup();
-    const scale = getActiveScale();
-    const maxPerQuestion = Math.max(...scale.map((s) => s.score));
-    const maxTotal = group.questions.length * maxPerQuestion;
+  function renderSectionAQuestions(questions) {
+    const ageCfg = SURVEY.AGE_GROUPS[state.ageGroup];
 
-    let totalScore = 0;
-    let safetyTriggered = false;
-    const domainTotals = {};
+    surveyQuestionsContainer.innerHTML = questions
+      .map((q) => {
+        const val = state.sectionA[q.id] || "";
+        const isAnswered = val !== "";
 
-    group.questions.forEach((q) => {
-      const score = state.answers[q.id] || 0;
-      totalScore += score;
+        let controlHtml = "";
+        if (q.type === "age") {
+          controlHtml = `
+            <input
+              type="number"
+              id="input-${q.id}"
+              class="text-input"
+              min="${ageCfg.minAge}"
+              max="${ageCfg.maxAge}"
+              value="${escapeHtml(val)}"
+              placeholder="Enter age (${ageCfg.minAge}–${ageCfg.maxAge})"
+              data-qid="${q.id}"
+            />
+          `;
+        } else if (q.type === "text") {
+          controlHtml = `
+            <input
+              type="text"
+              id="input-${q.id}"
+              class="text-input"
+              maxlength="60"
+              value="${escapeHtml(val)}"
+              placeholder="${escapeHtml(q.placeholder || "")}"
+              data-qid="${q.id}"
+            />
+          `;
+        } else if (q.type === "choice" || q.type === "choice_optional") {
+          controlHtml = `
+            <div class="choice-pills" role="radiogroup" aria-label="${escapeHtml(q.text)}">
+              ${q.options
+                .map(
+                  (opt) => `
+                  <button
+                    type="button"
+                    class="choice-pill${val === opt ? " selected" : ""}"
+                    data-qid="${q.id}"
+                    data-value="${escapeHtml(opt)}"
+                    aria-pressed="${val === opt ? "true" : "false"}"
+                  >${escapeHtml(opt)}</button>
+                `
+                )
+                .join("")}
+            </div>
+          `;
+        }
 
-      if (q.isSafetyItem && score >= 1) {
-        safetyTriggered = true;
-      }
+        const helperText =
+          q.type === "age"
+            ? `Matched to your selected group (${ageCfg.label}).`
+            : q.helper || "";
 
-      const d = q.domain || "General";
-      if (!domainTotals[d]) domainTotals[d] = { score: 0, max: 0 };
-      domainTotals[d].score += score;
-      domainTotals[d].max += maxPerQuestion;
+        return `
+          <div class="question-card${isAnswered ? " answered" : ""}" id="card-${q.id}">
+            <div class="q-header-row">
+              <span class="q-num">Q${q.number}</span>
+              <span class="q-text">${escapeHtml(q.text)}</span>
+            </div>
+            ${helperText ? `<p class="q-helper">${escapeHtml(helperText)}</p>` : ""}
+            ${controlHtml}
+          </div>
+        `;
+      })
+      .join("");
+
+    // Bind text/number inputs
+    surveyQuestionsContainer.querySelectorAll(".text-input").forEach((input) => {
+      input.addEventListener("input", () => {
+        const qid = input.getAttribute("data-qid");
+        state.sectionA[qid] = input.value.trim();
+        const card = document.getElementById(`card-${qid}`);
+        card.classList.remove("missing");
+        card.classList.toggle("answered", state.sectionA[qid] !== "");
+        surveyStepError.classList.add("hidden");
+      });
     });
 
-    const percent = maxTotal > 0 ? Math.round((totalScore / maxTotal) * 100) : 0;
+    // Bind choice pills
+    surveyQuestionsContainer.querySelectorAll(".choice-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const qid = btn.getAttribute("data-qid");
+        const val = btn.getAttribute("data-value");
+        const qDef = questions.find((item) => item.id === qid);
 
-    let tierKey = "low";
-    if (safetyTriggered || percent >= 75) {
-      tierKey = "elevated";
-    } else if (percent >= 50) {
-      tierKey = "moderate";
-    } else if (percent >= 25) {
-      tierKey = "mild";
-    }
+        // Allow toggling off if optional (Q2 Gender)
+        if (qDef && !qDef.required && state.sectionA[qid] === val) {
+          state.sectionA[qid] = "";
+        } else {
+          state.sectionA[qid] = val;
+        }
 
-    const tierDetails = getTierContent(tierKey, state.selectedAge);
+        const groupButtons = surveyQuestionsContainer.querySelectorAll(`.choice-pill[data-qid="${qid}"]`);
+        groupButtons.forEach((b) => {
+          const isSel = b.getAttribute("data-value") === state.sectionA[qid];
+          b.classList.toggle("selected", isSel);
+          b.setAttribute("aria-pressed", isSel ? "true" : "false");
+        });
 
-    document.getElementById("crisisBanner").classList.toggle("hidden", tierKey !== "elevated");
+        const card = document.getElementById(`card-${qid}`);
+        card.classList.remove("missing");
+        card.classList.toggle("answered", state.sectionA[qid] !== "");
+        surveyStepError.classList.add("hidden");
+      });
+    });
+  }
 
-    const badge = document.getElementById("resultTierBadge");
-    badge.className = `tier-label tier-${tierKey}`;
-    badge.textContent = tierDetails.badge;
+  function renderSectionBQuestions(questions) {
+    surveyQuestionsContainer.innerHTML = questions
+      .map((q) => {
+        const currentVal = state.sectionB[q.id];
+        const hasVal = typeof currentVal === "number";
 
-    document.getElementById("resultAgeBadge").textContent = group.label;
-    document.getElementById("resultTitle").textContent = tierDetails.title;
-    document.getElementById("resultDescription").textContent = tierDetails.summary;
-    document.getElementById("resultMeterFill").style.width = `${Math.max(percent, 6)}%`;
+        const optionsHtml = SURVEY.SCALE_OPTIONS.map(
+          (opt) => `
+            <button
+              type="button"
+              class="likert-btn${hasVal && currentVal === opt.value ? " selected" : ""}"
+              data-qid="${q.id}"
+              data-score="${opt.value}"
+              aria-pressed="${hasVal && currentVal === opt.value ? "true" : "false"}"
+            >
+              <span class="likert-num">${opt.value}</span>
+              <span class="likert-label">${escapeHtml(opt.label)}</span>
+            </button>
+          `
+        ).join("");
 
-    const domainList = document.getElementById("domainBreakdownList");
-    domainList.innerHTML = Object.entries(domainTotals)
-      .map(([name, val]) => {
-        const pct = Math.round((val.score / val.max) * 100);
-        const levelText =
-          pct >= 67 ? "Needs attention" : pct >= 34 ? "Some strain" : "Steady";
         return `
-          <div class="domain-row">
-            <div class="domain-row-head">
-              <span class="domain-row-name">${name}</span>
-              <span class="muted">${levelText}</span>
+          <div class="question-card${hasVal ? " answered" : ""}" id="card-${q.id}">
+            <div class="q-header-row">
+              <span class="q-num">Q${q.number}</span>
+              <span class="q-text">${escapeHtml(q.text)}</span>
             </div>
-            <div class="domain-bar-bg">
-              <div class="domain-bar-fill" style="width:${Math.max(pct, 4)}%"></div>
+            <div class="likert-grid" role="radiogroup" aria-label="${escapeHtml(q.text)}">
+              ${optionsHtml}
             </div>
           </div>
         `;
       })
       .join("");
 
-    document.getElementById("recommendedStepsGrid").innerHTML = tierDetails.steps
-      .map(
-        (step) => `
-          <div class="rec-item">
-            <h4>${step.title}</h4>
-            <p>${step.text}</p>
-          </div>
-        `
-      )
-      .join("");
+    surveyQuestionsContainer.querySelectorAll(".likert-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const qid = btn.getAttribute("data-qid");
+        const score = Number(btn.getAttribute("data-score"));
+        state.sectionB[qid] = score;
 
-    document.getElementById("resultHelplines").innerHTML = HELPLINES.map(renderHelplineRow).join("");
+        const siblings = surveyQuestionsContainer.querySelectorAll(`.likert-btn[data-qid="${qid}"]`);
+        siblings.forEach((s) => {
+          const sel = Number(s.getAttribute("data-score")) === score;
+          s.classList.toggle("selected", sel);
+          s.setAttribute("aria-pressed", sel ? "true" : "false");
+        });
+
+        const card = document.getElementById(`card-${qid}`);
+        card.classList.remove("missing");
+        card.classList.add("answered");
+        surveyStepError.classList.add("hidden");
+      });
+    });
   }
 
-  function getTierContent(tier, ageGroup) {
-    const trustedPerson =
-      ageGroup === "12-14"
-        ? "a parent, school counsellor, or trusted teacher"
-        : ageGroup === "15-17"
-        ? "a parent, school or college counsellor, mentor, or older sibling"
-        : "your college counselling cell, a close friend, family member, or professional therapist";
+  function validateCurrentStep() {
+    const step = SURVEY_STEPS[state.currentStepIndex];
+    const missingIds = [];
 
-    const plans = {
-      low: {
-        badge: "Low strain",
-        title: "Things look fairly steady right now",
-        summary:
-          "Your responses point to low signs of ongoing emotional strain at the moment. Keeping simple daily habits in place helps protect that balance.",
-        steps: [
-          {
-            title: "Protect your basics",
-            text: "Regular sleep, time outdoors, and staying connected with friends make a real difference during busy weeks."
-          },
-          {
-            title: "Retake the survey during heavy weeks",
-            text: "Mood can shift around exams or personal changes. You can retake this survey whenever you want."
-          },
-          {
-            title: "Look out for friends",
-            text: "When you are feeling steady, reaching out to classmates who have gone quiet can mean a lot."
-          },
-          {
-            title: "Keep support numbers handy",
-            text: "The Resources page lists free India and Pune helplines you can save for yourself or share if needed."
+    if (step.kind === "sectionA") {
+      const ageCfg = SURVEY.AGE_GROUPS[state.ageGroup];
+      step.questions.forEach((q) => {
+        const val = (state.sectionA[q.id] || "").trim();
+        if (q.type === "age") {
+          const num = Number(val);
+          if (!val || Number.isNaN(num) || num < ageCfg.minAge || num > ageCfg.maxAge) {
+            missingIds.push({
+              id: q.id,
+              reason: `Please enter an age between ${ageCfg.minAge} and ${ageCfg.maxAge} matching your selected group.`
+            });
           }
-        ]
-      },
-      mild: {
-        badge: "Mild strain",
-        title: "You may be carrying some everyday stress",
-        summary:
-          "Your answers suggest mild signs of tiredness or stress. That is common for students, and addressing it early keeps it from building up.",
-        steps: [
-          {
-            title: "Mention it to someone you trust",
-            text: `Letting ${trustedPerson} know that things have felt a bit stretched lately takes pressure off.`
-          },
-          {
-            title: "Adjust one routine",
-            text: "Pick one small anchor this week: an earlier bedtime, a short walk without your phone, or planned study breaks."
-          },
-          {
-            title: "Use a quick reset",
-            text: "Try the paced breathing exercise on the Resources page when stress spikes."
-          },
-          {
-            title: "Notice if it lingers",
-            text: "If these feelings stay around for more than two weeks or get heavier, speaking with a counsellor is a good next step."
-          }
-        ]
-      },
-      moderate: {
-        badge: "Moderate support recommended",
-        title: "Things have been feeling heavy lately",
-        summary:
-          "Your answers show noticeable emotional strain. You do not have to push through this alone—talking to someone early makes it much easier to manage.",
-        steps: [
-          {
-            title: "Talk to someone this week",
-            text: `Consider opening up to ${trustedPerson} about how you have been feeling over the past couple of weeks.`
-          },
-          {
-            title: "Try a free helpline",
-            text: "Tele-MANAS (14416) and Connecting Trust Pune are free, confidential, and open even if you just want to talk things through."
-          },
-          {
-            title: "Simplify your week",
-            text: "Focus on eating regularly, resting, and breaking assignments into small 10-minute pieces."
-          },
-          {
-            title: "Stay connected",
-            text: "Spending time around family or sending one honest message to a friend helps counter isolation."
-          }
-        ]
-      },
-      elevated: {
-        badge: "Priority support",
-        title: "You deserve direct support right now",
-        summary:
-          "Your responses point to significant distress at the moment. Feeling this way is treatable and does not have to be permanent—please reach out today.",
-        steps: [
-          {
-            title: "Reach out today",
-            text: `Tell ${trustedPerson} how difficult things have been feeling, or call Tele-MANAS at 14416 (24/7, free, confidential).`
-          },
-          {
-            title: "Speak with a professional",
-            text: "A doctor, psychologist, or trained counsellor can help you build a clear, safe plan to feel better."
-          },
-          {
-            title: "Do not stay completely alone",
-            text: "If today feels overwhelming, sit near family, a roommate, or stay on a call with someone you trust."
-          },
-          {
-            title: "Take one hour at a time",
-            text: "You do not need to solve everything this week. Focus first on staying safe and getting support today."
-          }
-        ]
-      }
-    };
-
-    return plans[tier];
-  }
-
-  // Resources Directory
-  const resourceGrid = document.getElementById("resourceDirectoryGrid");
-  const filterTabs = document.querySelectorAll(".filter-tab");
-
-  function renderDirectory(filter) {
-    const items = [];
-
-    if (filter === "all" || filter === "helpline") {
-      HELPLINES.forEach((h) => {
-        items.push(`
-          <article class="resource-card">
-            <div>
-              <span class="item-cat">Helpline</span>
-              <h3>${h.name}</h3>
-              <p>${h.description}</p>
-              <p class="helpline-meta" style="margin-top:8px;">${h.hours} &middot; ${h.languages}</p>
-            </div>
-            <div>
-              <a class="helpline-phone" href="tel:${h.number}">Call ${h.displayNumber}</a>
-            </div>
-          </article>
-        `);
+        } else if (q.required && !val) {
+          missingIds.push({ id: q.id, reason: null });
+        }
+      });
+    } else {
+      step.questions.forEach((q) => {
+        if (typeof state.sectionB[q.id] !== "number") {
+          missingIds.push({ id: q.id, reason: null });
+        }
       });
     }
 
-    EXTRA_RESOURCES.forEach((r) => {
-      if (filter === "all" || filter === r.category) {
-        items.push(`
-          <article class="resource-card">
-            <div>
-              <span class="item-cat">${r.tag}</span>
-              <h3>${r.title}</h3>
-              <p>${r.body}</p>
-            </div>
-          </article>
-        `);
+    if (missingIds.length > 0) {
+      missingIds.forEach((m) => {
+        const card = document.getElementById(`card-${m.id}`);
+        if (card) card.classList.add("missing");
+      });
+
+      const customMsg = missingIds.find((m) => m.reason);
+      surveyStepError.textContent = customMsg
+        ? customMsg.reason
+        : "Please answer the highlighted question(s) before continuing.";
+      surveyStepError.classList.remove("hidden");
+
+      const firstCard = document.getElementById(`card-${missingIds[0].id}`);
+      if (firstCard) firstCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+
+    surveyStepError.classList.add("hidden");
+    return true;
+  }
+
+  prevStepBtn.addEventListener("click", () => {
+    if (state.currentStepIndex === 0) {
+      showView("setup");
+    } else {
+      state.currentStepIndex -= 1;
+      renderSurveyStep();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  nextStepBtn.addEventListener("click", () => {
+    if (!validateCurrentStep()) return;
+
+    if (state.currentStepIndex < SURVEY_STEPS.length - 1) {
+      state.currentStepIndex += 1;
+      renderSurveyStep();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      renderResults();
+      showView("results");
+    }
+  });
+
+  function resetAllAnswers() {
+    state.currentStepIndex = 0;
+    state.sectionA = { q1: "", q2: "", q3: "", q4: "", q5: "" };
+    state.sectionB = {};
+    voluntaryConsent.checked = false;
+    guardianConsent.checked = false;
+    ageOptions.forEach((b) => b.classList.remove("selected"));
+    state.ageGroup = null;
+    guardianConsentBox.classList.add("hidden");
+    setupError.classList.add("hidden");
+  }
+
+  document.getElementById("exitQuizBtn").addEventListener("click", () => {
+    resetAllAnswers();
+    showView("home");
+  });
+
+  document.getElementById("retakeQuizBtn").addEventListener("click", () => {
+    resetAllAnswers();
+    showView("setup");
+  });
+
+  // ==================== NON-DIAGNOSTIC 5-DOMAIN RESULTS ====================
+  function describeAverage(avg) {
+    if (avg < 1.0) return "Mostly never / rarely";
+    if (avg < 2.0) return "Rarely to sometimes";
+    if (avg < 2.8) return "Sometimes to often";
+    return "Often to almost always";
+  }
+
+  function renderResults() {
+    const domainStats = SURVEY.SECTION_B_GROUPS.map((group) => {
+      const scores = group.questions.map((q) => Number(state.sectionB[q.id] || 0));
+      const sum = scores.reduce((a, b) => a + b, 0);
+      const max = group.questions.length * 4;
+      const avg = sum / group.questions.length;
+      const pct = Math.round((sum / max) * 100);
+      return {
+        id: group.id,
+        title: group.title,
+        avg,
+        pct,
+        sum,
+        max
+      };
+    });
+
+    const totalSum = domainStats.reduce((a, d) => a + d.sum, 0);
+    const totalMax = domainStats.reduce((a, d) => a + d.max, 0); // 20 * 4 = 80
+    const overallAvg = totalSum / 20;
+    const overallPct = Math.round((totalSum / totalMax) * 100);
+
+    // Check Q25 (hopefulness item) for supportive banner trigger
+    const q25Score = Number(state.sectionB.q25 || 0);
+    const showSupportBanner = q25Score >= 3 || overallAvg >= 2.5;
+    crisisBanner.classList.toggle("hidden", !showSupportBanner);
+
+    // Non-diagnostic descriptive reflection bands (no clinical cutoffs or diagnosis)
+    let bandClass = "tier-low";
+    let badgeText = "Low reported strain";
+    let titleText = "Your last two weeks look mostly steady";
+    let summaryText =
+      "Across the 20 well-being questions, difficult feelings showed up rarely or never for most items. Keep protecting the sleep, friendships, and routines that support you, and feel free to retake this survey whenever you want.";
+
+    if (overallAvg >= 1.0 && overallAvg < 2.0) {
+      bandClass = "tier-mild";
+      badgeText = "Occasional strain";
+      titleText = "A few areas have felt a bit heavier lately";
+      summaryText =
+        "You reported occasional ups and downs over the last two weeks—very common during busy school or college periods. Paying attention to the top areas below and talking with someone you trust can help keep things manageable.";
+    } else if (overallAvg >= 2.0 && overallAvg < 2.8) {
+      bandClass = "tier-moderate";
+      badgeText = "Noticeable ongoing strain";
+      titleText = "Several areas have been weighing on you lately";
+      summaryText =
+        "Your responses show that difficult feelings, low energy, or daily stress have been showing up fairly regularly over the last two weeks. Reaching out to a trusted adult, counsellor, or free helpline is a strong, practical next step.";
+    } else if (overallAvg >= 2.8) {
+      bandClass = "tier-elevated";
+      badgeText = "Frequent strain — support recommended";
+      titleText = "These past two weeks have felt very heavy";
+      summaryText =
+        "Many of your responses were 'Often' or 'Almost always'. You do not need to push through this alone—speaking with a parent, trusted adult, school/college counsellor, or a free helpline like Tele-MANAS (14416) can help right away.";
+    }
+
+    resultTierBadge.textContent = badgeText;
+    resultTierBadge.className = `tier-label ${bandClass}`;
+
+    const ageCfg = SURVEY.AGE_GROUPS[state.ageGroup];
+    const descRole = state.sectionA.q5 ? ` · ${state.sectionA.q5}` : "";
+    resultAgeBadge.textContent = `${ageCfg ? ageCfg.label : ""}${descRole}`;
+
+    resultTitle.textContent = titleText;
+    resultDescription.textContent = summaryText;
+    resultMeterFill.style.width = `${Math.max(4, overallPct)}%`;
+    resultMeterCaption.textContent = `Average frequency across 20 items: ${overallAvg.toFixed(1)} out of 4.0 (${describeAverage(overallAvg)}).`;
+
+    // Render 5 domain breakdown bars
+    domainBreakdownList.innerHTML = domainStats
+      .map(
+        (d) => `
+        <div class="domain-card">
+          <div class="domain-row-head">
+            <span class="domain-row-name">${escapeHtml(d.title)}</span>
+            <span class="muted small-text">${d.avg.toFixed(1)} / 4 · ${escapeHtml(describeAverage(d.avg))}</span>
+          </div>
+          <div class="domain-bar-bg">
+            <div class="domain-bar-fill" style="width: ${Math.max(4, d.pct)}%"></div>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+
+    // Pick top 2 highest-average domains + age-group tip + everyday support tip
+    const topDomains = [...domainStats].sort((a, b) => b.avg - a.avg).slice(0, 2);
+    const recommendations = [];
+
+    if (state.ageGroup && AGE_TIPS[state.ageGroup]) {
+      recommendations.push(AGE_TIPS[state.ageGroup]);
+    }
+
+    topDomains.forEach((dom) => {
+      if (DOMAIN_TIPS[dom.id]) {
+        recommendations.push(DOMAIN_TIPS[dom.id]);
       }
     });
 
-    resourceGrid.innerHTML = items.join("");
+    recommendations.push({
+      title: "Take a one-minute breathing reset",
+      text: "If answering these questions brought up strong feelings, try the 4–4–4 paced breathing tool in our Resources section or reach out to someone you trust today."
+    });
+
+    recommendedStepsGrid.innerHTML = recommendations
+      .map(
+        (rec) => `
+        <div class="rec-item">
+          <h4>${escapeHtml(rec.title)}</h4>
+          <p>${escapeHtml(rec.text)}</p>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  // ==================== ANONYMOUS CSV EXPORT (FOR PILOT TESTING) ====================
+  function csvEscape(val) {
+    const str = String(val === undefined || val === null ? "" : val);
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+
+  exportCsvBtn.addEventListener("click", () => {
+    const headers = [
+      "timestamp_iso",
+      "age_group",
+      "q1_age",
+      "q2_gender",
+      "q3_class_or_year",
+      "q4_living_with",
+      "q5_student_status"
+    ];
+
+    const values = [
+      new Date().toISOString(),
+      state.ageGroup || "",
+      state.sectionA.q1 || "",
+      state.sectionA.q2 || "Skipped",
+      state.sectionA.q3 || "",
+      state.sectionA.q4 || "",
+      state.sectionA.q5 || ""
+    ];
+
+    SURVEY.SECTION_B_GROUPS.forEach((group) => {
+      group.questions.forEach((q) => {
+        headers.push(q.id);
+        values.push(state.sectionB[q.id] !== undefined ? state.sectionB[q.id] : "");
+      });
+    });
+
+    const csvContent = `${headers.map(csvEscape).join(",")}\n${values.map(csvEscape).join(",")}\n`;
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `mindstep-pilot-response-${Date.now()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  });
+
+  // ==================== RESOURCE DIRECTORY & FILTERING ====================
+  function renderResourceDirectory(filter) {
+    const list =
+      filter === "all"
+        ? RESOURCE_ITEMS
+        : RESOURCE_ITEMS.filter((item) => item.category === filter);
+
+    resourceDirectoryGrid.innerHTML = list
+      .map(
+        (item) => `
+        <article class="resource-card">
+          <div>
+            <span class="item-cat">${escapeHtml(item.catLabel)}</span>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.desc)}</p>
+          </div>
+          ${
+            item.actionHref
+              ? `<div><a href="${item.actionHref}" class="helpline-phone">${escapeHtml(item.actionLabel)}</a></div>`
+              : ""
+          }
+        </article>
+      `
+      )
+      .join("");
   }
 
   filterTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       filterTabs.forEach((t) => t.classList.remove("active"));
       tab.classList.add("active");
-      renderDirectory(tab.getAttribute("data-filter"));
+      renderResourceDirectory(tab.getAttribute("data-filter"));
     });
   });
 
-  renderDirectory("all");
-
-  // Breathing Exercise
+  // ==================== 4-4-4 PACED BREATHING TOOL ====================
   const breathToggleBtn = document.getElementById("breathToggleBtn");
+  const breathInstruction = document.getElementById("breathInstruction");
   const breathCircle = document.getElementById("breathCircle");
   const breathLabel = document.getElementById("breathLabel");
-  const breathInstruction = document.getElementById("breathInstruction");
 
-  let breathRunning = false;
-  let breathTimeout = null;
-
+  let breathingActive = false;
+  let breathTimer = null;
   const breathPhases = [
-    { label: "Inhale", instruction: "Breathe in slowly (4 seconds)", expand: true, ms: 4000 },
-    { label: "Hold", instruction: "Hold gently (4 seconds)", expand: true, ms: 4000 },
-    { label: "Exhale", instruction: "Breathe out slowly (4 seconds)", expand: false, ms: 4000 }
+    { label: "Inhale", note: "Breathe in gently through your nose for 4 seconds...", expand: true },
+    { label: "Hold", note: "Hold softly for 4 seconds...", expand: true },
+    { label: "Exhale", note: "Breathe out slowly through your mouth for 4 seconds...", expand: false }
   ];
+  let breathStep = 0;
 
-  function runBreathPhase(idx) {
-    if (!breathRunning) return;
-    const phase = breathPhases[idx];
+  function runBreathPhase() {
+    if (!breathingActive) return;
+    const phase = breathPhases[breathStep % breathPhases.length];
     breathLabel.textContent = phase.label;
-    breathInstruction.textContent = phase.instruction;
+    breathInstruction.textContent = phase.note;
     breathCircle.classList.toggle("expand", phase.expand);
-
-    breathTimeout = setTimeout(() => {
-      runBreathPhase((idx + 1) % breathPhases.length);
-    }, phase.ms);
+    breathStep += 1;
+    breathTimer = setTimeout(runBreathPhase, 4000);
   }
 
   breathToggleBtn.addEventListener("click", () => {
-    breathRunning = !breathRunning;
-    if (breathRunning) {
-      breathToggleBtn.textContent = "Pause";
-      runBreathPhase(0);
+    breathingActive = !breathingActive;
+    if (breathingActive) {
+      breathStep = 0;
+      breathToggleBtn.textContent = "Stop breathing";
+      runBreathPhase();
     } else {
-      clearTimeout(breathTimeout);
+      clearTimeout(breathTimer);
       breathToggleBtn.textContent = "Start breathing";
       breathLabel.textContent = "Breathe";
-      breathInstruction.textContent = "Paused";
+      breathInstruction.textContent = "Paused — resume whenever you like";
       breathCircle.classList.remove("expand");
     }
   });
 
-  // Full-Screen Auto-Sliding Rectangle Image Carousel
+  // ==================== FULL-SCREEN AUTO-SLIDING RECTANGLE HERO CAROUSEL ====================
   const sliderTrack = document.getElementById("sliderTrack");
   const sliderDots = document.getElementById("sliderDots");
   const heroPrevBtn = document.getElementById("heroPrevBtn");
@@ -604,7 +916,6 @@
   const originalSlides = Array.from(sliderTrack.children);
   const slideCount = originalSlides.length;
 
-  // Clone first slide at the end for seamless infinite forward sliding
   const firstClone = originalSlides[0].cloneNode(true);
   firstClone.setAttribute("aria-hidden", "true");
   sliderTrack.appendChild(firstClone);
@@ -699,5 +1010,7 @@
   heroSlider.addEventListener("mouseenter", () => clearInterval(autoSlideTimer));
   heroSlider.addEventListener("mouseleave", startAutoSlide);
 
+  // Initialize
+  populateStaticContent();
   startAutoSlide();
 })();

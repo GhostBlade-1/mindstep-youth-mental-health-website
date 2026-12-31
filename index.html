@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MindStep — Student Mental Health Survey</title>
-  <meta name="description" content="A private, anonymous mental health awareness survey and resource guide for students aged 12 to 22." />
+  <title>MindStep — Student Well-Being Survey</title>
+  <meta name="description" content="A private, anonymous 25-question student well-being survey and mental health resource guide for ages 12 to 22." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;1,6..12,400&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <header class="site-header">
@@ -55,13 +55,13 @@
           </div>
           <div class="slide-rect">
             <img
-              src="https://images.pexels.com/photos/39006529/pexels-photo-39006529.jpeg?auto=compress&cs=tinysrgb&w=1920"
-              alt="Happy Indian college students smiling and relaxing together under a tree on campus"
+              src="https://images.pexels.com/photos/12807369/pexels-photo-12807369.jpeg?auto=compress&cs=tinysrgb&w=1920"
+              alt="Smiling group of Indian college boys and girls standing warmly together outdoors in sunlight"
             />
           </div>
         </div>
 
-        <!-- Soft bottom gradient scrim for clean readability over bright photos -->
+        <!-- Soft bottom gradient scrim for clean readability -->
         <div class="hero-scrim" aria-hidden="true"></div>
 
         <!-- Icon-only side navigation arrows -->
@@ -80,11 +80,11 @@
         <div class="hero-overlay">
           <div class="container hero-overlay-inner">
             <div class="hero-overlay-copy">
-              <p class="hero-kicker">For students aged 12 to 22</p>
+              <p class="hero-kicker">Student Well-Being Survey · Ages 12 to 22</p>
               <h1 id="heroHeading">A friendly space to reflect on how you have really been feeling.</h1>
               <p class="hero-lead">
                 Between exams, friendships, and everyday pressure, it is easy to brush off low mood or exhaustion.
-                Take a short, private survey to see where things stand and explore mental health support tailored to your age.
+                Take our 25-question Easy English survey to reflect on the past two weeks and explore support tailored to your age.
               </p>
 
               <div class="hero-bottom-bar">
@@ -97,9 +97,9 @@
               </div>
 
               <ul class="hero-meta-strip" aria-label="Key facts">
-                <li>Completely anonymous</li>
-                <li>Takes 3 to 5 minutes</li>
-                <li>Awareness aid, not a medical diagnosis</li>
+                <li>25 Easy English questions</li>
+                <li>Completely anonymous · 4 to 6 minutes</li>
+                <li>Early research draft, not a medical diagnosis</li>
               </ul>
             </div>
           </div>
@@ -174,7 +174,7 @@
                   Ongoing exhaustion, brain fog, disrupted sleep, or losing interest in hobbies for two weeks or longer are real signals worth listening to.
                   Simple anchors like steady sleep, taking breaks outdoors, and short breathing resets help ground your routine alongside proper support.
                 </p>
-                <button class="btn-inline-link" data-goto="setup" type="button">Take the 3-minute survey</button>
+                <button class="btn-inline-link" data-goto="setup" type="button">Take the Student Well-Being Survey</button>
               </div>
             </article>
           </div>
@@ -186,24 +186,24 @@
         <div class="container">
           <div class="band-head">
             <p class="kicker">Simple and private</p>
-            <h2>How the survey works</h2>
+            <h2>How the 25-question survey works</h2>
           </div>
 
           <div class="steps-grid">
             <div class="step-card">
               <span class="step-index">01</span>
-              <h3>Pick your age group</h3>
-              <p>Questions are written in plain, age-appropriate language for ages 12–14, 15–17, and 18–22.</p>
+              <h3>Basic info &amp; consent</h3>
+              <p>Choose your age group (12–14, 15–17, or 18–22), confirm voluntary consent (plus parent/guardian permission if under 18), and answer 5 short anonymous background items.</p>
             </div>
             <div class="step-card">
               <span class="step-index">02</span>
-              <h3>Answer honestly, in private</h3>
-              <p>No names, logins, or email addresses. Your answers stay on your screen and clear whenever you leave.</p>
+              <h3>Five calm topic steps</h3>
+              <p>Answer 20 Easy English questions grouped across Mood, Motivation, Sleep &amp; Energy, Self &amp; Relationships, and Daily Life on a simple 0 to 4 scale.</p>
             </div>
             <div class="step-card">
               <span class="step-index">03</span>
-              <h3>Get matched support</h3>
-              <p>See a gentle breakdown of your responses along with practical next steps and free India and Pune helplines.</p>
+              <h3>Personal summary &amp; support</h3>
+              <p>View a gentle, non-diagnostic breakdown across all five areas along with age-friendly next steps and free India and Pune helplines.</p>
             </div>
           </div>
         </div>
@@ -234,101 +234,142 @@
           <button class="back-link" data-goto="home" type="button">Back to home</button>
 
           <div class="page-intro">
-            <p class="kicker">Before you start</p>
-            <h1 id="setupHeading">Choose your age group</h1>
-            <p class="muted">This adjusts the wording of the survey questions and the advice shown at the end.</p>
+            <p class="kicker">Preliminary Student Well-Being Questionnaire · 25 Questions</p>
+            <h1 id="setupHeading">Before you begin the survey</h1>
+            <p class="muted">
+              Purpose: To understand students' feelings, mood, daily activities, relationships, and general well-being across ages 12–14, 15–17, and 18–22.
+            </p>
           </div>
 
-          <div class="age-list" role="radiogroup" aria-label="Select your age group">
-            <button type="button" class="age-option" data-age="12-14">
-              <div class="age-option-body">
-                <span class="age-range">Ages 12–14</span>
-                <span class="age-desc">Middle school — simpler wording around school, sleep, and daily mood.</span>
-              </div>
-              <span class="radio-dot" aria-hidden="true"></span>
-            </button>
+          <div class="research-banner">
+            <span class="research-pill">Preliminary research draft</span>
+            <p>
+              This is an early research questionnaire in Easy English. It is <strong>not a medical test</strong> and <strong>cannot diagnose depression</strong>.
+              A qualified mental-health professional should review it before clinical or formal screening use.
+            </p>
+          </div>
 
-            <button type="button" class="age-option" data-age="15-17">
-              <div class="age-option-body">
-                <span class="age-range">Ages 15–17</span>
-                <span class="age-desc">High school and junior college — focused on study pressure, friendships, and mood.</span>
-              </div>
-              <span class="radio-dot" aria-hidden="true"></span>
-            </button>
+          <div class="setup-block">
+            <h2 class="setup-subheading">Select your age group</h2>
+            <div class="age-list" role="radiogroup" aria-label="Select your age group">
+              <button type="button" class="age-option" data-age="12-14">
+                <div class="age-option-body">
+                  <span class="age-range">Ages 12–14</span>
+                  <span class="age-desc">Middle school — requires parent or guardian permission and student agreement.</span>
+                </div>
+                <span class="radio-dot" aria-hidden="true"></span>
+              </button>
 
-            <button type="button" class="age-option" data-age="18-22">
-              <div class="age-option-body">
-                <span class="age-range">Ages 18–22</span>
-                <span class="age-desc">College and young adults — focused on campus life, independence, and emotional strain.</span>
-              </div>
-              <span class="radio-dot" aria-hidden="true"></span>
-            </button>
+              <button type="button" class="age-option" data-age="15-17">
+                <div class="age-option-body">
+                  <span class="age-range">Ages 15–17</span>
+                  <span class="age-desc">High school and junior college — requires parent or guardian permission and student agreement.</span>
+                </div>
+                <span class="radio-dot" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="age-option" data-age="18-22">
+                <div class="age-option-body">
+                  <span class="age-range">Ages 18–22</span>
+                  <span class="age-desc">College students and young adults — voluntary, anonymous participation.</span>
+                </div>
+                <span class="radio-dot" aria-hidden="true"></span>
+              </button>
+            </div>
           </div>
 
           <div class="consent-panel">
-            <h3>Privacy and consent</h3>
+            <h3>Privacy, choice, and consent</h3>
             <p class="muted small-text">
-              Participation is completely voluntary and anonymous. This survey helps build awareness of early emotional signs and does not diagnose depression or replace a qualified professional.
+              Taking part is completely your choice. Your answers stay private on your device and you can stop or clear your responses at any time.
             </p>
 
             <label class="checkbox-row">
               <input type="checkbox" id="voluntaryConsent" />
-              <span>I understand this is an anonymous awareness survey and not a medical diagnosis.</span>
+              <span>I choose to participate voluntarily and understand this is an anonymous early research survey, not a medical diagnosis.</span>
             </label>
 
             <div class="guardian-panel hidden" id="guardianConsentBox">
-              <p class="guardian-title">Parent or guardian permission (for under 18)</p>
+              <p class="guardian-title">Parent or guardian consent (required for under 18)</p>
               <p class="small-text muted">
-                Because you are under 18, please confirm that a parent or legal guardian knows about this anonymous wellness survey and agrees to your participation.
+                Because you are under 18, please confirm that a parent or legal guardian has given consent and that you agree to participate.
               </p>
               <label class="checkbox-row">
                 <input type="checkbox" id="guardianConsent" />
-                <span>A parent or guardian has given permission for me to participate.</span>
+                <span>A parent or guardian has given consent for me to take this anonymous survey, and I agree to take part.</span>
               </label>
             </div>
           </div>
 
+          <details class="notes-accordion">
+            <summary>Research and use notes (for teachers, guides, and reviewers)</summary>
+            <ul id="setupResearchNotes" class="notes-list">
+              <!-- Populated from questions.js -->
+            </ul>
+          </details>
+
           <div class="form-error hidden" id="setupError" role="alert"></div>
 
           <div class="step-footer">
-            <button class="btn btn-primary" id="beginQuestionsBtn" type="button">Start survey</button>
+            <button class="btn btn-primary" id="beginQuestionsBtn" type="button">Continue to Section A</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: SURVEY QUESTIONS ==================== -->
-    <section class="view" id="view-quiz" aria-labelledby="quizQuestionText">
+    <!-- ==================== VIEW 3: GROUPED 25-QUESTION SURVEY ==================== -->
+    <section class="view" id="view-quiz" aria-labelledby="surveyStepHeading">
       <div class="container page-pad">
-        <div class="content-sheet">
+        <div class="content-sheet content-sheet-survey">
           <div class="quiz-header">
-            <span class="quiz-meta" id="quizAgeLabel">Ages 15–17</span>
-            <span class="quiz-meta" id="quizCounter">1 of 6</span>
+            <div class="quiz-header-left">
+              <span class="step-badge" id="surveySectionTag">Section A</span>
+              <span class="quiz-meta" id="quizAgeLabel">Ages 15–17</span>
+            </div>
+            <span class="quiz-meta" id="quizCounter">Step 1 of 6</span>
           </div>
 
           <div class="progress-line" aria-hidden="true">
             <div class="progress-fill" id="quizProgressFill" style="width: 16%"></div>
           </div>
 
-          <div class="quiz-body">
-            <p class="kicker" id="quizDomainTag">Mood</p>
-            <p class="quiz-prefix" id="quizPrefix">Over the past 2 weeks, how often have you felt this way?</p>
-            <h2 class="quiz-question" id="quizQuestionText">Loading question...</h2>
+          <!-- Step indicators -->
+          <div class="step-pills" id="surveyStepPills" aria-label="Survey sections">
+            <!-- Populated by app.js -->
+          </div>
 
-            <div class="options-list" id="quizOptions" role="radiogroup" aria-label="Answer choices">
-              <!-- Injected by app.js -->
+          <div class="survey-step-intro">
+            <h1 class="survey-step-title" id="surveyStepHeading">Basic Information</h1>
+            <p class="muted" id="surveyStepSubtitle"></p>
+          </div>
+
+          <!-- Scale legend (shown on Section B steps 2-6) -->
+          <div class="scale-legend hidden" id="scaleLegend">
+            <p class="scale-legend-prompt" id="scaleLegendPrompt"></p>
+            <div class="scale-legend-items" id="scaleLegendItems">
+              <!-- Populated by app.js -->
             </div>
           </div>
 
+          <!-- Questions container (Section A inputs OR Section B 0-4 Likert rows) -->
+          <div class="survey-questions-list" id="surveyQuestionsContainer">
+            <!-- Populated by app.js -->
+          </div>
+
+          <div class="form-error hidden" id="surveyStepError" role="alert"></div>
+
           <div class="quiz-nav">
-            <button class="btn btn-secondary" id="prevQuestionBtn" type="button">Previous</button>
-            <button class="btn btn-primary" id="nextQuestionBtn" type="button" disabled>Next</button>
+            <button class="btn btn-secondary" id="prevStepBtn" type="button">Back</button>
+            <button class="btn btn-primary" id="nextStepBtn" type="button">Continue</button>
           </div>
 
           <div class="quiz-footnote">
-            <button class="btn-link-muted" id="exitQuizBtn" type="button">Leave and clear answers</button>
-            <p class="draft-note hidden" id="placeholderBanner">
-              Draft survey questions active. Final team questions can be updated in <code>questions.js</code>.
+            <div class="quiz-footnote-row">
+              <button class="btn-link-muted" id="exitQuizBtn" type="button">Leave and clear answers</button>
+              <button class="btn-link-muted" id="midSurveyHelplineBtn" type="button">Feeling upset? View free helplines</button>
+            </div>
+            <p class="draft-note">
+              Research draft — not for diagnosis. Questions are managed in <code>questions.js</code> for team review.
             </p>
           </div>
         </div>
@@ -339,11 +380,12 @@
     <section class="view" id="view-results" aria-labelledby="resultTitle">
       <div class="container page-pad">
         <div class="content-sheet content-sheet-wide">
-          <!-- Shown when safety item is flagged or score is in elevated tier -->
+          <!-- Shown when hopefulness item (Q25) is Often/Almost always OR overall frequency is high -->
           <div class="urgent-box hidden" id="crisisBanner" role="alert">
-            <h2>Support is available right now</h2>
+            <h2>You do not have to handle heavy feelings alone</h2>
             <p>
-              Some of your answers show that things have felt very heavy lately. You do not have to deal with this on your own. Please speak with a trusted adult today or call a free, confidential counsellor.
+              Some of your responses show that things have felt really heavy or hard to feel hopeful about over the last two weeks.
+              Please talk with a trusted parent, teacher, friend, or call a free, confidential counsellor today.
             </p>
             <div class="action-row">
               <a href="tel:14416" class="btn btn-urgent">Call Tele-MANAS: 14416 (24/7)</a>
@@ -353,34 +395,36 @@
 
           <div class="result-header">
             <div class="result-meta-line">
-              <span class="tier-label" id="resultTierBadge">Summary</span>
+              <span class="tier-label" id="resultTierBadge">Reflection summary</span>
               <span class="muted small-text" id="resultAgeBadge">Ages 15–17</span>
             </div>
-            <h1 id="resultTitle">Your survey summary</h1>
+            <h1 id="resultTitle">Your well-being reflection</h1>
             <p class="result-summary" id="resultDescription"></p>
 
             <div class="meter-block">
               <div class="meter-scale">
-                <span>Low strain</span>
-                <span>Mild</span>
-                <span>Moderate</span>
-                <span>Elevated</span>
+                <span>Never / Rarely</span>
+                <span>Sometimes</span>
+                <span>Often</span>
+                <span>Almost always</span>
               </div>
               <div class="meter-track">
                 <div class="meter-fill" id="resultMeterFill" style="width: 0%"></div>
               </div>
+              <p class="meter-caption" id="resultMeterCaption"></p>
             </div>
 
             <p class="notice-inline">
-              This summary is for personal awareness only and is not a medical diagnosis. If you have concerns about your mental health, please speak with a doctor or counsellor.
+              <strong>Important research notice:</strong> This preliminary questionnaire is not a medical test and cannot diagnose depression.
+              This summary reflects how often you reported these experiences over the last two weeks and does not use diagnostic cutoffs from published clinical tests.
             </p>
           </div>
 
           <hr class="rule" />
 
           <div class="result-section">
-            <h2>Breakdown by area</h2>
-            <p class="muted small-text">How your responses looked across each area of daily life:</p>
+            <h2>Breakdown across the 5 well-being areas</h2>
+            <p class="muted small-text">Average frequency reported over the last two weeks (0 = Never to 4 = Almost always):</p>
             <div class="domain-list" id="domainBreakdownList">
               <!-- Injected by app.js -->
             </div>
@@ -390,7 +434,7 @@
 
           <div class="result-section">
             <h2 id="recHeading">Suggested next steps</h2>
-            <p class="muted small-text" id="recSubheading">Practical options matched to your age group and responses:</p>
+            <p class="muted small-text" id="recSubheading">Practical options matched to your age group and the areas that stood out most:</p>
             <div class="rec-list" id="recommendedStepsGrid">
               <!-- Injected by app.js -->
             </div>
@@ -400,11 +444,27 @@
 
           <div class="result-section">
             <h2>Free, confidential helplines (India and Pune)</h2>
-            <p class="muted small-text">You do not need to be in a crisis to call and talk through what is on your mind.</p>
+            <p class="muted small-text">You do not need to be in an emergency to call and talk through what is on your mind.</p>
             <div class="helpline-list" id="resultHelplines">
               <!-- Injected by app.js -->
             </div>
           </div>
+
+          <hr class="rule" />
+
+          <!-- Optional Pilot Data Export for EDI Research Team -->
+          <details class="notes-accordion result-research-box">
+            <summary>Pilot study tools &amp; research notes (anonymous CSV export)</summary>
+            <p class="small-text muted mt-12">
+              For pilot testing and feedback review: you can download this single anonymous response (Q1–Q25, no name or personal contact info) as a CSV row for statistical analysis.
+            </p>
+            <div class="mt-16">
+              <button class="btn btn-secondary" id="exportCsvBtn" type="button">Download anonymous response (CSV)</button>
+            </div>
+            <ul id="resultResearchNotes" class="notes-list mt-16">
+              <!-- Populated from questions.js -->
+            </ul>
+          </details>
 
           <div class="result-footer">
             <button class="btn btn-primary" data-goto="resources" type="button">Open breathing tool and guides</button>
@@ -470,24 +530,24 @@
 
         <div class="signs-grid">
           <article class="sign-card">
-            <span class="item-cat">Mood</span>
-            <h3>Ongoing sadness or irritability</h3>
-            <p>Feeling flat, empty, tearful, or unusually quick to snap most of the day for two weeks or more.</p>
+            <span class="item-cat">Mood and feelings</span>
+            <h3>Ongoing sadness, loneliness, or irritability</h3>
+            <p>Feeling sad, upset by small things, suddenly shifting moods, or feeling lonely even around other people for two weeks or more.</p>
           </article>
           <article class="sign-card">
-            <span class="item-cat">Sleep and energy</span>
-            <h3>Noticeable changes in rest or appetite</h3>
-            <p>Lying awake most nights, sleeping far more than usual, feeling drained all day, or losing interest in food.</p>
+            <span class="item-cat">Sleep, energy and focus</span>
+            <h3>Noticeable changes in rest, energy, or eating</h3>
+            <p>Trouble keeping a regular sleep routine, feeling tired during the day, struggling to focus on studies, or noticeable shifts in eating habits.</p>
           </article>
           <article class="sign-card">
-            <span class="item-cat">Social habits</span>
-            <h3>Pulling away from friends and hobbies</h3>
-            <p>Leaving messages unanswered, dropping sports or hobbies you usually enjoy, and preferring to stay isolated.</p>
+            <span class="item-cat">Interest and motivation</span>
+            <h3>Pulling away from friends and favorite activities</h3>
+            <p>Losing enjoyment in things you normally like, avoiding friends or family activities, or finding everyday tasks unusually hard to start.</p>
           </article>
           <article class="sign-card">
-            <span class="item-cat">Focus</span>
-            <h3>Brain fog and harsh self-talk</h3>
-            <p>Struggling to concentrate in class, feeling constantly not good enough, or feeling hopeless about small setbacks.</p>
+            <span class="item-cat">Self and daily coping</span>
+            <h3>Harsh self-talk and feeling overwhelmed</h3>
+            <p>Comparing yourself harshly with others, feeling misunderstood, finding daily problems too much to handle, or struggling to feel hopeful.</p>
           </article>
         </div>
 
@@ -515,7 +575,7 @@
         <button class="modal-close" id="closeHelplineModal" type="button" aria-label="Close">Close</button>
       </div>
       <p class="muted small-text">
-        If you or someone you know feels overwhelmed or unsafe, reach out right away. You do not have to share your full name.
+        If you or someone you know feels overwhelmed or upset, reach out right away. You do not have to share your full name.
       </p>
       <div class="modal-helpline-list" id="modalHelplineList">
         <!-- Populated by app.js -->
@@ -530,7 +590,7 @@
     <div class="container footer-inner">
       <div>
         <span class="footer-brand">MindStep</span>
-        <p class="footer-note">Student mental health awareness survey and support platform (ages 12–22). Educational aid only; not a clinical diagnostic tool.</p>
+        <p class="footer-note">Student Well-Being Survey and awareness platform (ages 12–22). Preliminary research draft — not a medical test or clinical diagnostic tool.</p>
       </div>
       <div class="footer-links">
         <button class="btn-link-muted" data-goto="setup" type="button">Survey</button>
@@ -540,7 +600,7 @@
     </div>
   </footer>
 
-  <script src="questions.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="questions.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
