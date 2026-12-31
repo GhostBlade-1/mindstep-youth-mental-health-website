@@ -1,4 +1,4 @@
-/* Shared authentication & crypto helpers for Cloudflare Pages Functions */
+/* Shared authentication, crypto & rate-limiting helpers for Cloudflare Pages Functions */
 
 const encoder = new TextEncoder();
 const SESSION_COOKIE_NAME = "mindstep_session";
@@ -159,4 +159,54 @@ export function checkEnv(env) {
     return "Missing SESSION_SECRET. Add a random secret (16+ characters) under Pages Settings -> Variables and Secrets.";
   }
   return null;
+}
+
+/* ==================== RATE LIMITING (D1-BACKED) ==================== */
+export function getClientIp(request) {
+  const cfIp = request.headers.get("CF-Connecting-IP");
+  if (cfIp) return cfIp.trim();
+  const xff = request.headers.get("X-Forwarded-For") || "";
+  const first = xff.split(",")[0].trim();
+  return first || "unknown";
+}
+
+export async function hashRateKey(scope, identifier, secret) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    encoder.encode(`rl::${scope}::${identifier}::${secret}`)
+  );
+  return `${scope}:${bytesToHex(new Uint8Array(digest))}`;
+}
+
+export async function checkRateLimit(env, key, limit, windowMs) {
+  const now = Date.now();
+  const nextReset = now + windowMs;
+
+  const row = await env.DB.prepare(`
+    INSERT INTO rate_limits (key, count, reset_at)
+    VALUES (?, 1, ?)
+    ON CONFLICT(key) DO UPDATE SET
+      count = CASE WHEN rate_limits.reset_at <= ? THEN 1 ELSE rate_limits.count + 1 END,
+      reset_at = CASE WHEN rate_limits.reset_at <= ? THEN ? ELSE rate_limits.reset_at END
+    RETURNING count, reset_at
+  `).bind(key, nextReset, now, now, nextReset).first();
+
+  const count = Number(row && row.count ? row.count : 1);
+  const resetAt = Number(row && row.reset_at ? row.reset_at : nextReset);
+
+  if (count > limit) {
+    const retryAfter = Math.max(1, Math.ceil((resetAt - now) / 1000));
+    return { allowed: false, retryAfter };
+  }
+
+  // Opportunistic cleanup of expired rate-limit entries
+  if (Math.random() < 0.05) {
+    env.DB.prepare("DELETE FROM rate_limits WHERE reset_at <= ?").bind(now).run().catch(() => {});
+  }
+
+  return { allowed: true, retryAfter: 0 };
+}
+
+export async function clearRateLimit(env, key) {
+  await env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(key).run().catch(() => {});
 }

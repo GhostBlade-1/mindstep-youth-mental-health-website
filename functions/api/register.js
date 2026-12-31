@@ -3,8 +3,14 @@ import {
   isValidEmail,
   hashPassword,
   createSessionCookie,
-  checkEnv
+  checkEnv,
+  getClientIp,
+  hashRateKey,
+  checkRateLimit
 } from "../../server/auth.js";
+
+const REGISTER_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const REGISTER_IP_LIMIT = 10;
 
 export async function onRequestPost(context) {
   const envError = checkEnv(context.env);
@@ -13,6 +19,17 @@ export async function onRequestPost(context) {
   }
 
   try {
+    const clientIp = getClientIp(context.request);
+    const ipKey = await hashRateKey("register_ip", clientIp, context.env.SESSION_SECRET);
+    const ipRate = await checkRateLimit(context.env, ipKey, REGISTER_IP_LIMIT, REGISTER_WINDOW_MS);
+
+    if (!ipRate.allowed) {
+      return Response.json(
+        { ok: false, message: "Too many account creation attempts. Please wait a few minutes and try again." },
+        { status: 429, headers: { "Retry-After": String(ipRate.retryAfter) } }
+      );
+    }
+
     const body = await context.request.json();
     const email = normalizeEmail(body.email);
     const password = String(body.password || "");

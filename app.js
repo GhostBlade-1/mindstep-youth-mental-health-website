@@ -1,5 +1,5 @@
 /* ============================================================================
-   MindStep v11 — Application Logic
+   MindStep v12 — Application Logic
    Includes email authentication (1 response per email), Cloudflare Pages
    Functions + D1 backend submission, live community statistics, 6-step grouped
    25-question survey, non-diagnostic 5-domain summary, breathing tool, and
@@ -157,7 +157,9 @@
     user: null, // { email, has_submitted }
     authMode: "login", // "login" | "register"
     isSubmitting: false,
+    returnToSurveyAfterAuth: false,
     ageGroup: null,
+    consent: { voluntary: false, guardian: false },
     currentStepIndex: 0,
     sectionA: { q1: "", q2: "", q3: "", q4: "", q5: "" },
     sectionB: {}
@@ -399,6 +401,19 @@
       authPassword.value = "";
       authPasswordConfirm.value = "";
       updateAuthUI();
+
+      // Item 5: If returning from a 401 during submit, restore the survey without losing answers
+      if (state.returnToSurveyAfterAuth) {
+        state.returnToSurveyAfterAuth = false;
+        if (state.user.has_submitted) {
+          showView("setup");
+        } else {
+          renderSurveyStep();
+          showView("quiz");
+        }
+        return;
+      }
+
       showView("setup");
     } catch {
       showAuthError("Could not reach the server. Confirm your site is deployed on Cloudflare Pages with D1 bound.");
@@ -449,9 +464,19 @@
       viewName = "auth";
     }
 
+    const wasHomeActive = views.home.classList.contains("active");
+
     Object.keys(views).forEach((key) => {
       views[key].classList.toggle("active", key === viewName);
     });
+
+    // Item 8: Reset carousel transition state whenever Home view is hidden (and resume when shown)
+    if (viewName !== "home" && wasHomeActive) {
+      pauseAndResetCarousel();
+    } else if (viewName === "home") {
+      resetCarouselTransition();
+      startAutoSlide();
+    }
 
     navLinks.forEach((btn) => {
       const target = btn.getAttribute("data-view");
@@ -562,6 +587,12 @@
       showSetupError("Because you are under 18, please confirm parent or guardian consent before starting.");
       return;
     }
+
+    // Item 3: Record consent flags in survey state for submission
+    state.consent = {
+      voluntary: Boolean(voluntaryConsent.checked),
+      guardian: cfg.requiresGuardian ? Boolean(guardianConsent.checked) : false
+    };
 
     setupError.classList.add("hidden");
     state.currentStepIndex = 0;
@@ -787,8 +818,8 @@
       step.questions.forEach((q) => {
         const val = (state.sectionA[q.id] || "").trim();
         if (q.type === "age") {
-          const num = Number(val);
-          if (!val || Number.isNaN(num) || num < ageCfg.minAge || num > ageCfg.maxAge) {
+          const num = /^\d+$/.test(val) ? Number(val) : NaN;
+          if (!val || Number.isNaN(num) || !Number.isInteger(num) || num < ageCfg.minAge || num > ageCfg.maxAge) {
             missingIds.push({
               id: q.id,
               reason: `Please enter an age between ${ageCfg.minAge} and ${ageCfg.maxAge} matching your selected group.`
@@ -829,6 +860,8 @@
 
   async function submitSurveyToBackend() {
     const payload = {
+      voluntary_consent: Boolean(state.consent && state.consent.voluntary),
+      guardian_consent: Boolean(state.consent && state.consent.guardian),
       age_group: state.ageGroup || "",
       q1_age: state.sectionA.q1 || "",
       q2_gender: state.sectionA.q2 || "Skipped",
@@ -850,19 +883,102 @@
       if (res.ok && data.ok) {
         if (state.user) state.user.has_submitted = true;
         updateAuthUI();
-        return { status: "saved", message: "Your anonymous response has been saved to the community statistics." };
+        return {
+          ok: true,
+          status: "saved",
+          message: "Your anonymous response has been saved to the community statistics."
+        };
+      }
+
+      if (res.status === 401) {
+        return {
+          ok: false,
+          authExpired: true,
+          message: data.message || "Your session expired. Please sign in again to submit your saved answers."
+        };
       }
 
       if (res.status === 409 && data.duplicate) {
         if (state.user) state.user.has_submitted = true;
         updateAuthUI();
-        return { status: "warn", message: data.message || "A response was already recorded for your email." };
+        return {
+          ok: false,
+          duplicate: true,
+          message: data.message || "One response per email has already been recorded for this account."
+        };
       }
 
-      return { status: "warn", message: data.message || "Could not save response to the server." };
+      return {
+        ok: false,
+        retryable: true,
+        message: data.message || "Could not save your response. Your answers are still here — please try again."
+      };
     } catch {
-      return { status: "warn", message: "Offline or local preview — your personal reflection is shown below." };
+      return {
+        ok: false,
+        retryable: true,
+        message: "Could not reach the server. Your answers are still saved here — please try again."
+      };
     }
+  }
+
+  function showSubmitFailureError(message, showRetry) {
+    if (showRetry) {
+      surveyStepError.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <div class="mt-12">
+          <button type="button" class="btn btn-secondary" id="retrySubmitBtn">Retry</button>
+        </div>
+      `;
+      const retryBtn = document.getElementById("retrySubmitBtn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => {
+          handleFinalSubmit();
+        });
+      }
+    } else {
+      surveyStepError.textContent = message;
+    }
+    surveyStepError.classList.remove("hidden");
+    surveyStepError.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  async function handleFinalSubmit() {
+    if (state.isSubmitting) return;
+    if (!validateCurrentStep()) return;
+
+    state.isSubmitting = true;
+    nextStepBtn.disabled = true;
+    nextStepBtn.textContent = "Saving response...";
+    surveyStepError.classList.add("hidden");
+
+    const saveOutcome = await submitSurveyToBackend();
+
+    state.isSubmitting = false;
+    nextStepBtn.disabled = false;
+    nextStepBtn.textContent = "Submit & view reflection";
+
+    if (saveOutcome.ok) {
+      renderResults(saveOutcome);
+      showView("results");
+      return;
+    }
+
+    // Item 5: On 401, keep all answers, let user sign in again, and return to survey
+    if (saveOutcome.authExpired) {
+      state.returnToSurveyAfterAuth = true;
+      state.user = null;
+      updateAuthUI();
+      setAuthMode("login");
+      showView("auth");
+      showAuthError(
+        "Your session expired. Sign in again to return to your survey with your answers saved."
+      );
+      return;
+    }
+
+    // Item 5: On failed submit, keep all answers and show a Retry button
+    showSubmitFailureError(saveOutcome.message, !saveOutcome.duplicate);
   }
 
   prevStepBtn.addEventListener("click", () => {
@@ -886,21 +1002,13 @@
       return;
     }
 
-    state.isSubmitting = true;
-    nextStepBtn.disabled = true;
-    nextStepBtn.textContent = "Saving response...";
-
-    const saveOutcome = await submitSurveyToBackend();
-
-    state.isSubmitting = false;
-    nextStepBtn.disabled = false;
-
-    renderResults(saveOutcome);
-    showView("results");
+    await handleFinalSubmit();
   });
 
   function resetAllAnswers() {
     state.currentStepIndex = 0;
+    state.returnToSurveyAfterAuth = false;
+    state.consent = { voluntary: false, guardian: false };
     state.sectionA = { q1: "", q2: "", q3: "", q4: "", q5: "" };
     state.sectionB = {};
     voluntaryConsent.checked = false;
@@ -929,6 +1037,13 @@
     return "Often to almost always";
   }
 
+  function describeResultAverage(avg, hasHighItem) {
+    if (hasHighItem && avg < 2.0) {
+      return "Includes frequent items";
+    }
+    return describeAverage(avg);
+  }
+
   function renderResults(saveOutcome) {
     if (saveOutcome && saveOutcome.message) {
       saveStatusBanner.textContent = saveOutcome.message;
@@ -943,13 +1058,15 @@
       const max = group.questions.length * 4;
       const avg = sum / group.questions.length;
       const pct = Math.round((sum / max) * 100);
-      return { id: group.id, title: group.title, avg, pct, sum, max };
+      const hasHigh = scores.some((s) => s >= 3);
+      return { id: group.id, title: group.title, avg, pct, sum, max, hasHigh };
     });
 
     const totalSum = domainStats.reduce((a, d) => a + d.sum, 0);
     const totalMax = domainStats.reduce((a, d) => a + d.max, 0);
     const overallAvg = totalSum / 20;
     const overallPct = Math.round((totalSum / totalMax) * 100);
+    const anyHighItem = domainStats.some((d) => d.hasHigh);
 
     const q25Score = Number(state.sectionB.q25 || 0);
     const showSupportBanner = q25Score >= 3 || overallAvg >= 2.5;
@@ -961,7 +1078,14 @@
     let summaryText =
       "Across the 20 well-being questions, difficult feelings showed up rarely or never for most items. Keep protecting the sleep, friendships, and routines that support you.";
 
-    if (overallAvg >= 1.0 && overallAvg < 2.0) {
+    // Item 6: If any item scored 3 or 4, never say feelings were rare or that the weeks look steady
+    if (overallAvg < 1.0 && anyHighItem) {
+      bandClass = "tier-mild";
+      badgeText = "Specific frequent feelings noted";
+      titleText = "A few specific experiences came up often lately";
+      summaryText =
+        "Although many items scored low overall, one or more feelings came up often or almost always over the last two weeks. Paying attention to those areas and talking with someone you trust can help.";
+    } else if (overallAvg >= 1.0 && overallAvg < 2.0) {
       bandClass = "tier-mild";
       badgeText = "Occasional strain";
       titleText = "A few areas have felt a bit heavier lately";
@@ -991,7 +1115,7 @@
     resultTitle.textContent = titleText;
     resultDescription.textContent = summaryText;
     resultMeterFill.style.width = `${Math.max(4, overallPct)}%`;
-    resultMeterCaption.textContent = `Average frequency across 20 items: ${overallAvg.toFixed(1)} out of 4.0 (${describeAverage(overallAvg)}).`;
+    resultMeterCaption.textContent = `Average frequency across 20 items: ${overallAvg.toFixed(1)} out of 4.0 (${describeResultAverage(overallAvg, anyHighItem)}).`;
 
     domainBreakdownList.innerHTML = domainStats
       .map(
@@ -999,7 +1123,7 @@
         <div class="domain-card">
           <div class="domain-row-head">
             <span class="domain-row-name">${escapeHtml(d.title)}</span>
-            <span class="muted small-text">${d.avg.toFixed(1)} / 4 · ${escapeHtml(describeAverage(d.avg))}</span>
+            <span class="muted small-text">${d.avg.toFixed(1)} / 4 · ${escapeHtml(describeResultAverage(d.avg, d.hasHigh))}</span>
           </div>
           <div class="domain-bar-bg">
             <div class="domain-bar-fill" style="width: ${Math.max(4, d.pct)}%"></div>
@@ -1064,10 +1188,10 @@
       }
 
       if (!data.ready) {
-        const remaining = Math.max(0, (data.min_required || 5) - (data.total || 0));
-        statsMessageTitle.textContent = `${data.total || 0} anonymous response(s) recorded so far`;
+        const batchSize = data.batch_size || data.min_required || 10;
+        statsMessageTitle.textContent = "Collecting initial responses";
         statsMessageBody.textContent =
-          `To protect student privacy, group charts unlock once at least ${data.min_required} responses are collected (${remaining} more needed).`;
+          `To protect student privacy, community statistics are published in batches of ${batchSize} responses and unlock once the first ${batchSize} responses are recorded.`;
         statsMessageBox.classList.remove("hidden");
         return;
       }
@@ -1085,21 +1209,25 @@
   function renderCommunityStats(data) {
     const total = Number(data.total || 0);
     const overallAvg = Number(data.avg_overall || 0);
+    const minGroupCount = Number(data.min_group_count || 5);
 
     kpiTotalResponses.textContent = String(total);
     kpiOverallAvg.textContent = `${overallAvg.toFixed(1)} / 4`;
     kpiOverallLabel.textContent = describeAverage(overallAvg);
 
-    const ageEntries = Object.entries(data.age_groups || {});
-    ageEntries.sort((a, b) => b[1] - a[1]);
-    if (ageEntries.length > 0 && ageEntries[0][1] > 0) {
-      const [topKey, topCount] = ageEntries[0];
-      const pct = Math.round((topCount / total) * 100);
+    const visibleAgeEntries = Object.entries(data.age_groups || {}).filter(
+      ([, count]) => typeof count === "number" && count >= minGroupCount
+    );
+    visibleAgeEntries.sort((a, b) => b[1] - a[1]);
+
+    if (visibleAgeEntries.length > 0) {
+      const [topKey, topCount] = visibleAgeEntries[0];
+      const pct = total > 0 ? Math.round((topCount / total) * 100) : 0;
       kpiTopAgeGroup.textContent = `Ages ${topKey}`;
       kpiTopAgeSub.textContent = `${topCount} responses (${pct}%)`;
     } else {
-      kpiTopAgeGroup.textContent = "—";
-      kpiTopAgeSub.textContent = "No responses yet";
+      kpiTopAgeGroup.textContent = "Hidden";
+      kpiTopAgeSub.textContent = `Counts below ${minGroupCount} are hidden`;
     }
 
     statsDomainBars.innerHTML = (data.domains || [])
@@ -1123,16 +1251,20 @@
     const orderedAges = ["12-14", "15-17", "18-22"];
     statsAgeBars.innerHTML = orderedAges
       .map((key) => {
-        const count = Number((data.age_groups && data.age_groups[key]) || 0);
-        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        const rawVal = data.age_groups ? data.age_groups[key] : null;
+        const isHidden = rawVal === null || rawVal === undefined;
+        const count = isHidden ? 0 : Number(rawVal);
+        const pct = !isHidden && total > 0 ? Math.round((count / total) * 100) : 0;
+        const labelText = isHidden ? `Hidden (< ${minGroupCount})` : `${count} (${pct}%)`;
+        const barWidth = isHidden ? 0 : count > 0 ? Math.max(4, pct) : 0;
         return `
           <div class="stat-bar-item">
             <div class="stat-bar-head">
               <span class="stat-bar-name">Ages ${key}</span>
-              <span class="muted small-text">${count} (${pct}%)</span>
+              <span class="muted small-text">${escapeHtml(labelText)}</span>
             </div>
             <div class="stat-bar-track">
-              <div class="stat-bar-fill" style="width: ${count > 0 ? Math.max(4, pct) : 0}%"></div>
+              <div class="stat-bar-fill" style="width: ${barWidth}%"></div>
             </div>
           </div>
         `;
@@ -1142,16 +1274,20 @@
     const orderedStatuses = ["School student", "College student", "Working", "Other"];
     statsStatusBars.innerHTML = orderedStatuses
       .map((key) => {
-        const count = Number((data.student_status && data.student_status[key]) || 0);
-        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        const rawVal = data.student_status ? data.student_status[key] : null;
+        const isHidden = rawVal === null || rawVal === undefined;
+        const count = isHidden ? 0 : Number(rawVal);
+        const pct = !isHidden && total > 0 ? Math.round((count / total) * 100) : 0;
+        const labelText = isHidden ? `Hidden (< ${minGroupCount})` : `${count} (${pct}%)`;
+        const barWidth = isHidden ? 0 : count > 0 ? Math.max(4, pct) : 0;
         return `
           <div class="stat-bar-item">
             <div class="stat-bar-head">
               <span class="stat-bar-name">${escapeHtml(key)}</span>
-              <span class="muted small-text">${count} (${pct}%)</span>
+              <span class="muted small-text">${escapeHtml(labelText)}</span>
             </div>
             <div class="stat-bar-track">
-              <div class="stat-bar-fill" style="width: ${count > 0 ? Math.max(4, pct) : 0}%"></div>
+              <div class="stat-bar-fill" style="width: ${barWidth}%"></div>
             </div>
           </div>
         `;
@@ -1306,6 +1442,7 @@
   const dotButtons = Array.from(sliderDots.querySelectorAll(".slider-dot"));
   let currentSlide = 0;
   let autoSlideTimer = null;
+  let transitionFallbackTimer = null;
   let isTransitioning = false;
 
   function updateDots() {
@@ -1316,6 +1453,7 @@
   }
 
   function applyTrackTransform(animate) {
+    if (!sliderTrack) return;
     sliderTrack.classList.toggle("no-transition", !animate);
     sliderTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
     if (!animate) {
@@ -1325,15 +1463,45 @@
     updateDots();
   }
 
+  function resetCarouselTransition() {
+    isTransitioning = false;
+    clearTimeout(transitionFallbackTimer);
+    transitionFallbackTimer = null;
+    if (!sliderTrack) return;
+    if (currentSlide >= slideCount || currentSlide < 0) {
+      currentSlide = ((currentSlide % slideCount) + slideCount) % slideCount;
+    }
+    applyTrackTransform(false);
+  }
+
+  function pauseAndResetCarousel() {
+    clearInterval(autoSlideTimer);
+    autoSlideTimer = null;
+    resetCarouselTransition();
+  }
+
+  function scheduleTransitionFallback() {
+    clearTimeout(transitionFallbackTimer);
+    transitionFallbackTimer = setTimeout(() => {
+      transitionFallbackTimer = null;
+      isTransitioning = false;
+      if (currentSlide >= slideCount) {
+        currentSlide = 0;
+        applyTrackTransform(false);
+      }
+    }, 800);
+  }
+
   function nextSlide() {
-    if (isTransitioning) return;
+    if (isTransitioning || !views.home.classList.contains("active")) return;
     isTransitioning = true;
     currentSlide += 1;
     applyTrackTransform(true);
+    scheduleTransitionFallback();
   }
 
   function prevSlide() {
-    if (isTransitioning) return;
+    if (isTransitioning || !views.home.classList.contains("active")) return;
     if (currentSlide === 0) {
       currentSlide = slideCount;
       applyTrackTransform(false);
@@ -1341,16 +1509,26 @@
     isTransitioning = true;
     currentSlide -= 1;
     applyTrackTransform(true);
+    scheduleTransitionFallback();
   }
 
   function goToSlide(idx) {
-    if (isTransitioning) return;
+    if (isTransitioning || !views.home.classList.contains("active")) return;
+    if (idx === currentSlide) {
+      startAutoSlide();
+      return;
+    }
+    isTransitioning = true;
     currentSlide = idx;
     applyTrackTransform(true);
+    scheduleTransitionFallback();
     startAutoSlide();
   }
 
-  sliderTrack.addEventListener("transitionend", () => {
+  sliderTrack.addEventListener("transitionend", (e) => {
+    if (e.target !== sliderTrack) return;
+    clearTimeout(transitionFallbackTimer);
+    transitionFallbackTimer = null;
     isTransitioning = false;
     if (currentSlide >= slideCount) {
       currentSlide = 0;
@@ -1366,6 +1544,15 @@
       }
     }, 4500);
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      pauseAndResetCarousel();
+    } else if (views.home.classList.contains("active")) {
+      resetCarouselTransition();
+      startAutoSlide();
+    }
+  });
 
   heroNextBtn.addEventListener("click", () => {
     nextSlide();
@@ -1384,7 +1571,9 @@
   });
 
   heroSlider.addEventListener("mouseenter", () => clearInterval(autoSlideTimer));
-  heroSlider.addEventListener("mouseleave", startAutoSlide);
+  heroSlider.addEventListener("mouseleave", () => {
+    if (views.home.classList.contains("active")) startAutoSlide();
+  });
 
   // Initialize
   populateStaticContent();
