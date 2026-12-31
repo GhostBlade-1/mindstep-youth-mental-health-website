@@ -1,0 +1,8 @@
+name = "mindstep-survey"
+compatibility_date = "2026-12-31"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mindstep-db"
+database_id = "575de4bf-7916-499d-a01e-a3c1a2d5cc7b"
